@@ -1,0 +1,11 @@
+# Regresi backend setelah dependensi frontend ditambahkan
+## npm run build
+exit=0
+## npm run test:unit
+Test Suites: 1 passed, 1 total
+Tests:       15 passed, 15 total
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+## GATEWAY_URL=http://localhost:3100 npm run test:api
+Test Suites: 2 passed, 2 total
+Tests:       51 passed, 51 total

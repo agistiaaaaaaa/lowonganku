@@ -98,6 +98,16 @@ services:
     depends_on: [service-pencari, service-lowongan, service-lamaran]
     ports: ["${GATEWAY_PORT:-3000}:3000"]
 
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/web.Dockerfile
+      args:
+        # Dipanggil dari browser host, jadi memakai port Gateway yang dipublikasikan.
+        VITE_API_URL: http://localhost:${GATEWAY_PORT:-3000}
+    depends_on: [api-gateway]
+    ports: ["${WEB_PORT:-5173}:80"]
+
 volumes:
   mysql_pencari:
   mysql_lowongan:

@@ -1,0 +1,24 @@
+# npm run qa:chrome -w web  (Chrome 158.0.8127.108 headless, profil terpisah, Gateway :3100, Vite :5173)
+PASS  1. Landing page publik — Kerja yang tepat, dekat
+ dari rumah.
+PASS  2. Daftar lowongan publik (v2) + filter URL — empty state tampil untuk pencarian tanpa hasil
+PASS  3. Guard: tamu ke /pencari diarahkan ke /masuk?next= — /masuk?next=%2Fpencari%2Flamaran
+PASS  4. Registrasi perusahaan via UI — role PERUSAHAAN dari respons server; token di sessionStorage, password tidak disimpan
+PASS  5. Validasi form lowongan (client) lalu pasang lowongan — vacancyId 3ee5a933-7dc1-42b7-b917-0e7f5e3188b7
+PASS  6. Edit lowongan memuat data lama & menyimpan — gaji maksimum diubah ke 9.500.000
+PASS  7. Lowongan tampil di halaman publik + detail — CTA tamu: "Masuk untuk melamar"
+PASS  8. Registrasi pencari via UI → profil — diarahkan ke /pencari/profil
+PASS  9. Lengkapi profil, pendidikan, keahlian, CV — profil + 1 pendidikan + 1 keahlian + 1 CV tersimpan via API
+PASS  10. Guard role: pencari membuka /perusahaan → kembali ke /pencari — diarahkan ke /pencari
+PASS  11. Melamar lowongan dengan CV + surat lamaran — /pencari/lamaran/02c2e4ee-5517-4d4c-8cde-27dc6189caa0
+PASS  12. Perusahaan: daftar pelamar → detail → ubah status — PENDING → REVIEWED → ACCEPTED; tombol hilang di status final
+PASS  13. Pencari melihat status & riwayat terbaru — status Diterima + catatan perusahaan tampil
+PASS  14. Sesi kedaluwarsa/dimanipulasi → logout otomatis — token palsu ditolak /auth/me → sesi dihapus → /masuk
+PASS  15. Logout via menu pengguna — sesi dihapus; dashboard tidak dapat diakses lagi
+PASS  16. Responsif mobile 375px & tablet 768px (tanpa scroll horizontal) — 18 tampilan dicek, tidak ada overflow
+PASS  17. Halaman 404 — NotFoundPage tampil
+17/17 PASS
+Console issues (2):
+  [manipulasi] log: Failed to load resource: the server responded with a status of 401 (Unauthorized) http://localhost:3100/api/v1/auth/me
+  [manipulasi] log: Failed to load resource: the server responded with a status of 401 (Unauthorized) http://localhost:3100/api/v1/auth/me
+exit=0

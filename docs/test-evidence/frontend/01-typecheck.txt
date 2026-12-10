@@ -1,0 +1,6 @@
+# npm run typecheck -w web   (2026-12-10T06:55:07Z)
+
+> web@1.0.0 typecheck
+> tsc -b --pretty
+
+exit=0

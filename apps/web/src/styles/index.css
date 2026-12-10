@@ -1,0 +1,103 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/plus-jakarta-sans';
+
+/*
+ * LowonganKu Design System
+ * ------------------------
+ * Identitas: "pine & sand", hijau pinus yang tenang (kepercayaan, profesional)
+ * dan aksen pasir keemasan (Lombok, hangat, lokal). Netral memakai stone hangat.
+ */
+@theme {
+  /* Typography */
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', ui-sans-serif, sans-serif;
+
+  /* Brand: pine */
+  --color-pine-50: #eff6f4;
+  --color-pine-100: #d7e9e4;
+  --color-pine-200: #b0d3ca;
+  --color-pine-300: #80b6a8;
+  --color-pine-400: #549384;
+  --color-pine-500: #3a7869;
+  --color-pine-600: #2c6055;
+  --color-pine-700: #244e46;
+  --color-pine-800: #1c3f3a;
+  --color-pine-900: #0f3d3a;
+  --color-pine-950: #0a2522;
+
+  /* Accent: sand / gold */
+  --color-sand-50: #fbf8f2;
+  --color-sand-100: #f5efe3;
+  --color-sand-200: #ecdfc4;
+  --color-sand-300: #e8c37e;
+  --color-sand-400: #d9a94f;
+  --color-sand-500: #b98a33;
+
+  /* Neutral / ink */
+  --color-ink: #13201e;
+  --color-muted: #5b6765;
+  --color-line: #e7e3da;
+  --color-canvas: #faf8f4;
+
+  /* Radius */
+  --radius-card: 1.25rem;
+  --radius-field: 0.75rem;
+
+  /* Shadows: lembut dan berlapis */
+  --shadow-soft: 0 1px 2px rgb(19 32 30 / 0.04), 0 4px 16px -4px rgb(19 32 30 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(19 32 30 / 0.04), 0 16px 40px -12px rgb(19 32 30 / 0.18);
+  --shadow-ring: 0 0 0 4px rgb(58 120 105 / 0.16);
+
+  /* Breakpoints (mobile-first): sm 640, md 768, lg 1024, xl 1280 (default Tailwind) */
+
+  /* Animasi */
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-slide-up: slide-up 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-canvas font-sans text-ink;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight text-ink;
+  }
+  ::selection {
+    background: var(--color-sand-200);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-pine-500);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

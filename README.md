@@ -1,10 +1,11 @@
 # LowonganKu – Bursa Kerja Lokal
 
-Platform lowongan kerja lokal berbasis **microservices** (tugas praktikum Web Service, STMIK Lombok).
+Platform lowongan kerja lokal berbasis **microservices** (tugas praktikum Web Service, STMIK Lombok),
+lengkap dengan aplikasi web React untuk pencari kerja dan perusahaan.
 
 ```mermaid
 flowchart LR
-  C[Client / Frontend] -->|REST /api/v1, /api/v2 + GraphQL /graphql| G[api-gateway :3000]
+  C[web: React + Vite :5173] -->|REST /api/v1, /api/v2 + GraphQL /graphql| G[api-gateway :3000]
   G -->|HTTP + Internal JWT| P[service-pencari :3001]
   G -->|HTTP + Internal JWT| L[service-lowongan :3002]
   G -->|HTTP + Internal JWT| A[service-lamaran :3003]
@@ -17,12 +18,14 @@ flowchart LR
 
 | Komponen | Tanggung jawab | Database |
 |---|---|---|
+| `web` | Aplikasi web (React, TypeScript, Tailwind): situs publik, dashboard pencari & perusahaan | n/a |
 | `api-gateway` | Entry point tunggal, JWT, RBAC, REST v1/v2, GraphQL, validasi, logging | n/a |
 | `service-pencari` | Akun & profil pencari, pendidikan, keahlian, CV | `db_pencari` |
 | `service-lowongan` | Akun & profil perusahaan, lowongan, kategori, persyaratan | `db_lowongan` |
 | `service-lamaran` | Lamaran, status, riwayat, **endpoint komposisi** | `db_lamaran` |
 
 Laporan kepatuhan dan bukti uji: [`docs/compliance-audit.md`](docs/compliance-audit.md).
+Dokumentasi frontend (arsitektur, peta halaman, keamanan sesi, pengujian): [`docs/frontend.md`](docs/frontend.md).
 
 ## Prasyarat
 
@@ -37,6 +40,7 @@ cp .env.example .env            # lalu ganti semua secret
 npm install                     # menghasilkan package-lock.json
 docker compose up -d --build
 curl http://localhost:3000/api/v1/health
+# aplikasi web: http://localhost:5173 (WEB_PORT)
 ```
 
 Migrasi Prisma dijalankan otomatis saat container service start. Kategori lowongan di-seed oleh `service-lowongan`.
@@ -51,6 +55,10 @@ for s in service-pencari service-lowongan service-lamaran; do node scripts/run.c
 npm run build
 node scripts/run.cjs service-lowongan node dist/seed.js
 node scripts/dev.cjs                            # menjalankan 3 service + gateway
+
+# frontend (terminal lain)
+cp apps/web/.env.example apps/web/.env          # VITE_API_URL = URL Gateway Anda
+npm run dev -w web                              # http://localhost:5173
 ```
 
 ## Pengujian
@@ -58,6 +66,11 @@ node scripts/dev.cjs                            # menjalankan 3 service + gatewa
 ```bash
 npm run test:unit                                           # unit test
 GATEWAY_URL=http://localhost:3000 npm run test:api          # API test terhadap stack yang berjalan
+
+# frontend
+npm run typecheck -w web && npm test -w web                # TypeScript + test komponen
+npm run test:integration -w web                             # service frontend -> Gateway (VITE_API_URL)
+npm run qa:chrome -w web                                    # QA end-to-end di Chrome headless (Vite + Gateway aktif)
 ```
 
 `tests/api/resilience.spec.ts` (service mati atau lambat) hanya berjalan di mode development.

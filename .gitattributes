@@ -1,0 +1,11 @@
+# Line ending konsisten (LF) agar Dockerfile & script shell tetap valid di container Linux,
+# walaupun repository di-checkout di Windows (core.autocrlf=true).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary

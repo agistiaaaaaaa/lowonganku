@@ -1,0 +1,29 @@
+# npm run test:integration -w web (frontend services -> API Gateway http://localhost:3100)
+ ✓ src/integration/frontend-flows.integration.ts > 1. Registrasi kedua role > pencari & perusahaan terdaftar; role ditentukan server 572ms
+ ✓ src/integration/frontend-flows.integration.ts > 1. Registrasi kedua role > email duplikat ditolak (409) 196ms
+ ✓ src/integration/frontend-flows.integration.ts > 2. Login, /auth/me, logout > login per tipe akun + /auth/me memverifikasi identitas 113ms
+ ✓ src/integration/frontend-flows.integration.ts > 2. Login, /auth/me, logout > password salah -> 401; akun pencari tidak bisa login di endpoint perusahaan 211ms
+ ✓ src/integration/frontend-flows.integration.ts > 2. Login, /auth/me, logout > token palsu/kedaluwarsa -> 401 dan sesi dibersihkan interceptor 6ms
+ ✓ src/integration/frontend-flows.integration.ts > 3. Profil, pendidikan, keahlian, CV pencari > melengkapi profil 195ms
+ ✓ src/integration/frontend-flows.integration.ts > 3. Profil, pendidikan, keahlian, CV pencari > validasi server dikembalikan sebagai pesan 5ms
+ ✓ src/integration/frontend-flows.integration.ts > 4. Perusahaan: profil & kelola lowongan > update profil perusahaan 44ms
+ ✓ src/integration/frontend-flows.integration.ts > 4. Perusahaan: profil & kelola lowongan > membuat lowongan dengan persyaratan & kategori, lalu mengedit 117ms
+ ✓ src/integration/frontend-flows.integration.ts > 4. Perusahaan: profil & kelola lowongan > perusahaan lain tidak dapat mengedit (403) 14ms
+ ✓ src/integration/frontend-flows.integration.ts > 4. Perusahaan: profil & kelola lowongan > gaji min > max ditolak 8ms
+ ✓ src/integration/frontend-flows.integration.ts > 5. Publik: daftar lowongan v2 & detail > v2 envelope {data, meta}, pencarian, dan detail tanpa login 39ms
+ ✓ src/integration/frontend-flows.integration.ts > 6. Melamar > perusahaan tidak dapat melamar (403) 5ms
+ ✓ src/integration/frontend-flows.integration.ts > 6. Melamar > pencari melamar dengan CV; lamaran ganda ditolak (409) 98ms
+ ✓ src/integration/frontend-flows.integration.ts > 7. Daftar & detail lamaran (komposisi + GraphQL) > pencari melihat lamarannya + enrichment GraphQL 45ms
+ ✓ src/integration/frontend-flows.integration.ts > 7. Daftar & detail lamaran (komposisi + GraphQL) > endpoint komposisi /lengkap menggabungkan 3 service 24ms
+ ✓ src/integration/frontend-flows.integration.ts > 7. Daftar & detail lamaran (komposisi + GraphQL) > perusahaan lain tidak dapat melihat lamaran ini 12ms
+ ✓ src/integration/frontend-flows.integration.ts > 8. Perusahaan: pelamar & update status > melihat pelamar + profil lengkap pelamar 55ms
+ ✓ src/integration/frontend-flows.integration.ts > 8. Perusahaan: pelamar & update status > transisi valid PENDING→REVIEWED→ACCEPTED dengan catatan 105ms
+ ✓ src/integration/frontend-flows.integration.ts > 8. Perusahaan: pelamar & update status > status final tidak bisa diubah (400); pencari tidak bisa ubah status (403) 16ms
+ ✓ src/integration/frontend-flows.integration.ts > 9. Pencari melihat riwayat status > riwayat lengkap dengan catatan perusahaan 21ms
+ ✓ src/integration/frontend-flows.integration.ts > 10. Otorisasi role & tutup/hapus lowongan > pencari tidak dapat membuat lowongan (403), tamu (401) 8ms
+ ✓ src/integration/frontend-flows.integration.ts > 10. Otorisasi role & tutup/hapus lowongan > tutup lalu hapus lowongan: hilang dari daftar publik 199ms
+ ✓ src/integration/frontend-flows.integration.ts > 10. Otorisasi role & tutup/hapus lowongan > CORS: origin frontend diizinkan 7ms
+ ✓ src/integration/frontend-flows.integration.ts > 10. Otorisasi role & tutup/hapus lowongan > ApiError selalu berbentuk konsisten 0ms
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+   Duration  3.77s (transform 107ms, setup 0ms, import 277ms, tests 2.12s, environment 1.12s)
