@@ -1,0 +1,104 @@
+# LowonganKu: 3 microservice + 1 API Gateway + 3 database MySQL TERPISAH.
+# Hanya api-gateway (3000) yang dipublikasikan untuk client. Port service tidak dibuka ke host,
+# sehingga client tidak bisa melewati Gateway. Port MySQL dibuka di 127.0.0.1 hanya untuk development/migrasi.
+name: lowonganku
+
+x-service-env: &service-env
+  INTERNAL_JWT_SECRET: ${INTERNAL_JWT_SECRET:?INTERNAL_JWT_SECRET wajib diisi di .env}
+  NODE_ENV: production
+
+services:
+  mysql-pencari:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?wajib}
+      MYSQL_DATABASE: db_pencari
+      MYSQL_USER: pencari_user
+      MYSQL_PASSWORD: ${PENCARI_DB_PASSWORD:?wajib}
+    ports: ["127.0.0.1:3311:3306"]
+    volumes: [mysql_pencari:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mysql-lowongan:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?wajib}
+      MYSQL_DATABASE: db_lowongan
+      MYSQL_USER: lowongan_user
+      MYSQL_PASSWORD: ${LOWONGAN_DB_PASSWORD:?wajib}
+    ports: ["127.0.0.1:3312:3306"]
+    volumes: [mysql_lowongan:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mysql-lamaran:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?wajib}
+      MYSQL_DATABASE: db_lamaran
+      MYSQL_USER: lamaran_user
+      MYSQL_PASSWORD: ${LAMARAN_DB_PASSWORD:?wajib}
+    ports: ["127.0.0.1:3313:3306"]
+    volumes: [mysql_lamaran:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  service-pencari:
+    build: { context: ., dockerfile: infrastructure/docker/service.Dockerfile, args: { APP: service-pencari } }
+    environment:
+      <<: *service-env
+      PORT: 3001
+      DATABASE_URL: mysql://pencari_user:${PENCARI_DB_PASSWORD}@mysql-pencari:3306/db_pencari
+    depends_on: { mysql-pencari: { condition: service_healthy } }
+    expose: ["3001"]
+
+  service-lowongan:
+    build: { context: ., dockerfile: infrastructure/docker/service.Dockerfile, args: { APP: service-lowongan } }
+    environment:
+      <<: *service-env
+      PORT: 3002
+      DATABASE_URL: mysql://lowongan_user:${LOWONGAN_DB_PASSWORD}@mysql-lowongan:3306/db_lowongan
+      RUN_SEED: "true"
+    depends_on: { mysql-lowongan: { condition: service_healthy } }
+    expose: ["3002"]
+
+  service-lamaran:
+    build: { context: ., dockerfile: infrastructure/docker/service.Dockerfile, args: { APP: service-lamaran } }
+    environment:
+      <<: *service-env
+      PORT: 3003
+      DATABASE_URL: mysql://lamaran_user:${LAMARAN_DB_PASSWORD}@mysql-lamaran:3306/db_lamaran
+      PENCARI_URL: http://service-pencari:3001
+      LOWONGAN_URL: http://service-lowongan:3002
+      UPSTREAM_TIMEOUT_MS: 3000
+    depends_on: { mysql-lamaran: { condition: service_healthy } }
+    expose: ["3003"]
+
+  api-gateway:
+    build: { context: ., dockerfile: infrastructure/docker/gateway.Dockerfile }
+    environment:
+      <<: *service-env
+      PORT: 3000
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET wajib diisi di .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
+      PENCARI_URL: http://service-pencari:3001
+      LOWONGAN_URL: http://service-lowongan:3002
+      LAMARAN_URL: http://service-lamaran:3003
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+    depends_on: [service-pencari, service-lowongan, service-lamaran]
+    ports: ["${GATEWAY_PORT:-3000}:3000"]
+
+volumes:
+  mysql_pencari:
+  mysql_lowongan:
+  mysql_lamaran:

@@ -1,0 +1,100 @@
+// Database: db_pencari  (milik service-pencari SAJA)
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum EducationLevel {
+  SMA
+  SMK
+  D3
+  D4
+  S1
+  S2
+  S3
+}
+
+enum SkillLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
+model User {
+  id           String         @id @default(uuid()) @db.Char(36)
+  email        String         @unique @db.VarChar(191)
+  passwordHash String         @map("password_hash") @db.VarChar(255)
+  role         String         @default("PENCARI") @db.VarChar(20)
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+  profile      SeekerProfile?
+
+  @@map("users")
+}
+
+model SeekerProfile {
+  id         String      @id @default(uuid()) @db.Char(36)
+  userId     String      @unique @map("user_id") @db.Char(36)
+  fullName   String      @map("full_name") @db.VarChar(150)
+  phone      String?     @db.VarChar(30)
+  city       String?     @db.VarChar(100)
+  address    String?     @db.VarChar(255)
+  birthDate  DateTime?   @map("birth_date") @db.Date
+  summary    String?     @db.Text
+  createdAt  DateTime    @default(now()) @map("created_at")
+  updatedAt  DateTime    @updatedAt @map("updated_at")
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  educations Education[]
+  skills     Skill[]
+  resumes    Resume[]
+
+  @@map("seeker_profiles")
+}
+
+model Education {
+  id          String         @id @default(uuid()) @db.Char(36)
+  profileId   String         @map("profile_id") @db.Char(36)
+  institution String         @db.VarChar(150)
+  level       EducationLevel
+  major       String?        @db.VarChar(150)
+  startYear   Int            @map("start_year")
+  endYear     Int?           @map("end_year")
+  gpa         Decimal?       @db.Decimal(3, 2)
+  createdAt   DateTime       @default(now()) @map("created_at")
+  profile     SeekerProfile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+  @@map("educations")
+}
+
+model Skill {
+  id        String        @id @default(uuid()) @db.Char(36)
+  profileId String        @map("profile_id") @db.Char(36)
+  name      String        @db.VarChar(100)
+  level     SkillLevel    @default(INTERMEDIATE)
+  createdAt DateTime      @default(now()) @map("created_at")
+  profile   SeekerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, name])
+  @@map("skills")
+}
+
+model Resume {
+  id         String        @id @default(uuid()) @db.Char(36)
+  profileId  String        @map("profile_id") @db.Char(36)
+  title      String        @db.VarChar(150)
+  fileUrl    String        @map("file_url") @db.VarChar(500)
+  isPrimary  Boolean       @default(false) @map("is_primary")
+  uploadedAt DateTime      @default(now()) @map("uploaded_at")
+  profile    SeekerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+  @@map("resumes")
+}

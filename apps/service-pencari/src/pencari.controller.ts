@@ -1,0 +1,165 @@
+import {
+  Body, Controller, Delete, ForbiddenException, Get, HttpCode, NotFoundException, Param, ParseUUIDPipe, Post, Put,
+} from '@nestjs/common';
+import { AllowRoles, Identity, InternalIdentity, Role, SERVICE_ROLE } from '@lowonganku/common';
+import { PrismaService } from './prisma.service';
+import { EducationDto, ResumeDto, SkillDto, UpdateProfileDto } from './dto';
+
+const PROFILE_INCLUDE = {
+  user: { select: { email: true } },
+  educations: { orderBy: { startYear: 'desc' as const } },
+  skills: { orderBy: { name: 'asc' as const } },
+  resumes: { orderBy: { uploadedAt: 'desc' as const } },
+};
+
+/** Bentuk publik profil. Password hash tidak pernah ikut. */
+function toPublic(p: any) {
+  return {
+    id: p.userId,
+    profileId: p.id,
+    email: p.user.email,
+    fullName: p.fullName,
+    phone: p.phone,
+    city: p.city,
+    address: p.address,
+    birthDate: p.birthDate,
+    summary: p.summary,
+    educations: p.educations.map((e: any) => ({ ...e, gpa: e.gpa === null ? null : Number(e.gpa) })),
+    skills: p.skills,
+    resumes: p.resumes,
+    updatedAt: p.updatedAt,
+  };
+}
+
+@Controller('pencari')
+export class PencariController {
+  constructor(private readonly prisma: PrismaService) {}
+
+  private async profileOf(userId: string) {
+    const profile = await this.prisma.seekerProfile.findUnique({ where: { userId } });
+    if (!profile) throw new NotFoundException('Profil pencari tidak ditemukan');
+    return profile;
+  }
+
+  // ---------- Profil milik sendiri (userId SELALU dari token, bukan dari body) ----------
+  @Get('me')
+  @AllowRoles(Role.PENCARI)
+  async me(@Identity() id: InternalIdentity) {
+    const p = await this.prisma.seekerProfile.findUnique({ where: { userId: id.sub }, include: PROFILE_INCLUDE });
+    if (!p) throw new NotFoundException('Profil pencari tidak ditemukan');
+    return toPublic(p);
+  }
+
+  @Put('me')
+  @AllowRoles(Role.PENCARI)
+  async updateMe(@Identity() id: InternalIdentity, @Body() dto: UpdateProfileDto) {
+    await this.profileOf(id.sub);
+    const p = await this.prisma.seekerProfile.update({
+      where: { userId: id.sub },
+      data: { ...dto, birthDate: dto.birthDate ? new Date(dto.birthDate) : undefined },
+      include: PROFILE_INCLUDE,
+    });
+    return toPublic(p);
+  }
+
+  // ---------- Pendidikan ----------
+  @Get('me/pendidikan')
+  @AllowRoles(Role.PENCARI)
+  async listEdu(@Identity() id: InternalIdentity) {
+    const p = await this.profileOf(id.sub);
+    return this.prisma.education.findMany({ where: { profileId: p.id }, orderBy: { startYear: 'desc' } });
+  }
+
+  @Post('me/pendidikan')
+  @AllowRoles(Role.PENCARI)
+  async addEdu(@Identity() id: InternalIdentity, @Body() dto: EducationDto) {
+    const p = await this.profileOf(id.sub);
+    return this.prisma.education.create({ data: { ...dto, profileId: p.id } });
+  }
+
+  @Put('me/pendidikan/:eduId')
+  @AllowRoles(Role.PENCARI)
+  async updateEdu(@Identity() id: InternalIdentity, @Param('eduId', ParseUUIDPipe) eduId: string, @Body() dto: EducationDto) {
+    await this.ownedOrThrow('education', eduId, id.sub);
+    return this.prisma.education.update({ where: { id: eduId }, data: dto });
+  }
+
+  @Delete('me/pendidikan/:eduId')
+  @AllowRoles(Role.PENCARI)
+  @HttpCode(204)
+  async deleteEdu(@Identity() id: InternalIdentity, @Param('eduId', ParseUUIDPipe) eduId: string) {
+    await this.ownedOrThrow('education', eduId, id.sub);
+    await this.prisma.education.delete({ where: { id: eduId } });
+  }
+
+  // ---------- Keahlian ----------
+  @Get('me/keahlian')
+  @AllowRoles(Role.PENCARI)
+  async listSkill(@Identity() id: InternalIdentity) {
+    const p = await this.profileOf(id.sub);
+    return this.prisma.skill.findMany({ where: { profileId: p.id }, orderBy: { name: 'asc' } });
+  }
+
+  @Post('me/keahlian')
+  @AllowRoles(Role.PENCARI)
+  async addSkill(@Identity() id: InternalIdentity, @Body() dto: SkillDto) {
+    const p = await this.profileOf(id.sub);
+    return this.prisma.skill.create({ data: { ...dto, profileId: p.id } });
+  }
+
+  @Delete('me/keahlian/:skillId')
+  @AllowRoles(Role.PENCARI)
+  @HttpCode(204)
+  async deleteSkill(@Identity() id: InternalIdentity, @Param('skillId', ParseUUIDPipe) skillId: string) {
+    await this.ownedOrThrow('skill', skillId, id.sub);
+    await this.prisma.skill.delete({ where: { id: skillId } });
+  }
+
+  // ---------- Resume / CV ----------
+  @Get('me/resume')
+  @AllowRoles(Role.PENCARI)
+  async listResume(@Identity() id: InternalIdentity) {
+    const p = await this.profileOf(id.sub);
+    return this.prisma.resume.findMany({ where: { profileId: p.id }, orderBy: { uploadedAt: 'desc' } });
+  }
+
+  @Post('me/resume')
+  @AllowRoles(Role.PENCARI)
+  async addResume(@Identity() id: InternalIdentity, @Body() dto: ResumeDto) {
+    const p = await this.profileOf(id.sub);
+    return this.prisma.$transaction(async (tx) => {
+      if (dto.isPrimary) await tx.resume.updateMany({ where: { profileId: p.id }, data: { isPrimary: false } });
+      return tx.resume.create({ data: { ...dto, profileId: p.id } });
+    });
+  }
+
+  @Delete('me/resume/:resumeId')
+  @AllowRoles(Role.PENCARI)
+  @HttpCode(204)
+  async deleteResume(@Identity() id: InternalIdentity, @Param('resumeId', ParseUUIDPipe) resumeId: string) {
+    await this.ownedOrThrow('resume', resumeId, id.sub);
+    await this.prisma.resume.delete({ where: { id: resumeId } });
+  }
+
+  // ---------- Profil berdasarkan ID (untuk komposisi & perusahaan) ----------
+  /**
+   * SERVICE: dipakai service-lamaran untuk endpoint komposisi.
+   * PERUSAHAAN: Gateway sudah memastikan pencari ini melamar ke lowongan perusahaan tersebut.
+   */
+  @Get(':userId')
+  @AllowRoles(SERVICE_ROLE, Role.PERUSAHAAN)
+  async byId(@Param('userId', ParseUUIDPipe) userId: string) {
+    const p = await this.prisma.seekerProfile.findUnique({ where: { userId }, include: PROFILE_INCLUDE });
+    if (!p) throw new NotFoundException('Pencari tidak ditemukan');
+    return toPublic(p);
+  }
+
+  private async ownedOrThrow(model: 'education' | 'skill' | 'resume', rowId: string, userId: string) {
+    const row = await (this.prisma[model] as any).findUnique({
+      where: { id: rowId },
+      include: { profile: { select: { userId: true } } },
+    });
+    if (!row) throw new NotFoundException('Data tidak ditemukan');
+    if (row.profile.userId !== userId) throw new ForbiddenException('Bukan milik Anda');
+  }
+}

@@ -1,0 +1,16 @@
+# Build & TypeScript check (2026-12-10T13:28:09+08:00)
+> lowonganku@1.0.0 build
+> npm run build:libs && npm run build -w service-pencari -w service-lowongan -w service-lamaran -w api-gateway
+> lowonganku@1.0.0 build:libs
+> npm run build -w @lowonganku/common
+> @lowonganku/common@1.0.0 build
+> tsc -p tsconfig.json
+> service-pencari@1.0.0 build
+> tsc -p tsconfig.build.json
+> service-lowongan@1.0.0 build
+> tsc -p tsconfig.build.json
+> service-lamaran@1.0.0 build
+> tsc -p tsconfig.build.json
+> api-gateway@1.0.0 build
+> tsc -p tsconfig.build.json
+EXIT=0

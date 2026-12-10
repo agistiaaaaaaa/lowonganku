@@ -1,0 +1,80 @@
+# Mode: Docker Compose penuh (2026-12-10T13:27:26+08:00)
+api-gateway	0.0.0.0:3100->3000/tcp, [::]:3100->3000/tcp	Up 36 seconds
+mysql-lamaran	127.0.0.1:3313->3306/tcp	Up 20 minutes (healthy)
+mysql-lowongan	127.0.0.1:3312->3306/tcp	Up 20 minutes (healthy)
+mysql-pencari	127.0.0.1:3311->3306/tcp	Up 20 minutes (healthy)
+service-lamaran	3003/tcp	Up 37 seconds
+service-lowongan	3002/tcp	Up 37 seconds
+service-pencari	3001/tcp	Up 36 seconds
+
+## Akses langsung ke port service dari host
+:3001 -> 000 (unreachable)
+:3002 -> 000 (unreachable)
+:3003 -> 000 (unreachable)
+
+## Health via Gateway
+{"gateway":"up","status":"ok","services":[{"service":"service-pencari","status":"up","database":"db_pencari","latencyMs":8},{"service":"service-lowongan","status":"up","database":"db_lowongan","latencyMs":7},{"service":"service-lamaran","status":"up","database":"db_lamaran","latencyMs":8}]}
+
+PASS tests/api/compliance.spec.ts
+  R1: Tepat 3 microservice + 1 API Gateway
+    √ Gateway melaporkan tepat 3 service, semuanya up, masing-masing dengan database berbeda (12 ms)
+    √ Microservice menolak request langsung tanpa token internal dari Gateway (401) (9 ms)
+    √ Header identitas palsu dari client tidak dipercaya oleh service (2 ms)
+    √ Token internal yang ditandatangani dengan secret salah ditolak (401) (4 ms)
+    √ Token internal untuk service lain (audience berbeda) ditolak (3 ms)
+  R3: Database terpisah untuk setiap microservice
+    √ db_pencari hanya berisi tabel milik service-nya (136 ms)
+    √ db_lowongan hanya berisi tabel milik service-nya (132 ms)
+    √ db_lamaran hanya berisi tabel milik service-nya (130 ms)
+    √ server MySQL db_pencari hanya memiliki satu database aplikasi (133 ms)
+    √ server MySQL db_lowongan hanya memiliki satu database aplikasi (131 ms)
+    √ server MySQL db_lamaran hanya memiliki satu database aplikasi (131 ms)
+    √ Tidak ada foreign key lintas database di db_lamaran (relasi lewat API) (129 ms)
+    √ User database satu service tidak bisa mengakses database service lain (132 ms)
+    √ Data tersimpan di database milik service yang benar (270 ms)
+    √ Password disimpan sebagai hash bcrypt, bukan plaintext (131 ms)
+  R4a: JWT & tepat 2 role (PENCARI, PERUSAHAAN)
+    √ Register mengembalikan JWT dan tidak mengembalikan password (110 ms)
+    √ Login pencari & perusahaan menghasilkan JWT dengan role yang benar (83 ms)
+    √ Password salah -> 401 (78 ms)
+    √ Akun pencari tidak bisa login di endpoint perusahaan (79 ms)
+    √ Tanpa token -> 401; token rusak -> 401 (17 ms)
+    √ Token dengan role dipalsukan (ditandatangani secret lain) -> 401 (5 ms)
+    √ Role selain PENCARI/PERUSAHAAN ditolak walaupun tanda tangan valid (4 ms)
+    √ RBAC: PENCARI tidak boleh membuat lowongan (403) (4 ms)
+    √ RBAC: PERUSAHAAN tidak boleh mengakses profil pencari miliknya (403) (4 ms)
+  R4b: REST API: CRUD lowongan, lamaran, status
+    √ Perusahaan membuat lowongan (companyId dari JWT) (44 ms)
+    √ Validasi request: salaryMin > salaryMax ditolak (400); field tidak dikenal ditolak (400) (18 ms)
+    √ Publik dapat melihat daftar & detail lowongan (11 ms)
+    √ Perusahaan A dapat mengubah lowongannya; Perusahaan B ditolak (403) (53 ms)
+    √ Pencari mengelola profil, pendidikan, keahlian, CV miliknya (142 ms)
+    √ Pencari B tidak bisa menghapus keahlian milik Pencari A (403) (20 ms)
+    √ Pencari mengirim lamaran; seekerId di body DITOLAK (identitas hanya dari JWT) (44 ms)
+    √ Lamaran ganda -> 409; perusahaan tidak boleh melamar -> 403; lowongan fiktif -> 404 (35 ms)
+    √ Daftar lamaran terisolasi per pemilik (47 ms)
+    √ Detail lamaran: Pencari B & Perusahaan B ditolak (403) (26 ms)
+    √ Status: hanya perusahaan pemilik lowongan; transisi tervalidasi; riwayat tercatat (94 ms)
+    √ Perusahaan hanya bisa melihat profil pencari yang melamar ke lowongannya (29 ms)
+  R2: Endpoint komposisi GET /api/v1/lamaran/:id/lengkap
+    √ Menggabungkan data dari 3 service dengan data nyata (21 ms)
+    √ Pencari pemilik dapat mengakses; pihak lain ditolak (403); tanpa login 401 (37 ms)
+    √ Lamaran tidak ada -> 404 (8 ms)
+  R4c: GraphQL menggabungkan data dari ketiga microservice
+    √ Query daftar lowongan + field perusahaan (19 ms)
+    √ Query detail lowongan (16 ms)
+    √ Query profil pencari (milik sendiri, butuh JWT) (18 ms)
+    √ Query lamaranLengkap: service-lamaran + service-pencari + service-lowongan dalam satu request (23 ms)
+    √ GraphQL tetap menerapkan otorisasi (perusahaan lain ditolak) (11 ms)
+  R5: API Versioning /v1 dan /v2
+    √ v1 GET /lowongan -> array datar (kontrak lama) (13 ms)
+    √ v2 GET /lowongan -> envelope {data, meta} + objek company & salary bersarang (kontrak baru) (13 ms)
+    √ Versi yang tidak ada (v3) -> 404 (2 ms)
+  Soft delete lowongan
+    √ Lowongan dihapus tidak tampil publik, tetapi lamaran lama tetap dapat dikomposisi (55 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       48 passed, 48 total
+Snapshots:   0 total
+Time:        4.384 s, estimated 5 s
+Ran all test suites matching /tests\\api\\compliance.spec.ts/i.

@@ -1,0 +1,113 @@
+# Mode: development lokal (service via node, MySQL di Docker) (2026-12-10T13:27:51+08:00)
+
+## Unit test
+PASS test/lamaran.service.spec.ts
+  Transisi status lamaran
+    √ PENDING -> REVIEWED = true (2 ms)
+    √ PENDING -> REJECTED = true
+    √ PENDING -> ACCEPTED = false (1 ms)
+    √ REVIEWED -> ACCEPTED = true
+    √ REVIEWED -> REJECTED = true
+    √ REVIEWED -> PENDING = false
+    √ ACCEPTED -> REJECTED = false
+    √ REJECTED -> ACCEPTED = false
+  LamaranService otorisasi
+    √ pemilik lamaran boleh membaca (1 ms)
+    √ pencari lain ditolak (1 ms)
+    √ perusahaan lain ditolak
+    √ pencari tidak boleh mengubah status
+    √ transisi ilegal ditolak 400
+  LamaranService komposisi
+    √ menggabungkan data 3 sumber (1 ms)
+    √ salah satu service gagal -> 503, tanpa data dummy (1 ms)
+Test Suites: 1 passed, 1 total
+Tests:       15 passed, 15 total
+Snapshots:   0 total
+Time:        2.643 s, estimated 5 s
+Ran all test suites.
+PASS test/guards.spec.ts
+  RolesGuard
+    √ meloloskan role yang sesuai (3 ms)
+    √ menolak role lain (403) (10 ms)
+    √ endpoint tanpa @Roles meloloskan
+  JwtAuthGuard
+    √ token valid -> req.user terisi (4 ms)
+    √ tanpa token pada endpoint terlindungi -> 401
+    √ role di luar PENCARI/PERUSAHAAN -> 401 (1 ms)
+    √ endpoint publik tanpa token -> lolos
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        2.827 s, estimated 5 s
+Ran all test suites.
+
+## API test (compliance + resilience)
+PASS tests/api/resilience.spec.ts
+  Ketahanan endpoint komposisi /lamaran/:id/lengkap
+    √ service-pencari mati -> 503 dengan detail service yang gagal, TANPA data dummy (80 ms)
+    √ service-lowongan lambat -> timeout ditangani, 503 dengan status upstream 504 (1059 ms)
+    √ Gateway utama (semua service sehat) tetap mengembalikan 200 untuk lamaran yang sama (27 ms)
+
+PASS tests/api/compliance.spec.ts
+  R1: Tepat 3 microservice + 1 API Gateway
+    √ Gateway melaporkan tepat 3 service, semuanya up, masing-masing dengan database berbeda (10 ms)
+    √ Microservice menolak request langsung tanpa token internal dari Gateway (401) (13 ms)
+    √ Header identitas palsu dari client tidak dipercaya oleh service (1 ms)
+    √ Token internal yang ditandatangani dengan secret salah ditolak (401) (8 ms)
+    √ Token internal untuk service lain (audience berbeda) ditolak (3 ms)
+  R3: Database terpisah untuk setiap microservice
+    √ db_pencari hanya berisi tabel milik service-nya (164 ms)
+    √ db_lowongan hanya berisi tabel milik service-nya (140 ms)
+    √ db_lamaran hanya berisi tabel milik service-nya (137 ms)
+    √ server MySQL db_pencari hanya memiliki satu database aplikasi (138 ms)
+    √ server MySQL db_lowongan hanya memiliki satu database aplikasi (135 ms)
+    √ server MySQL db_lamaran hanya memiliki satu database aplikasi (137 ms)
+    √ Tidak ada foreign key lintas database di db_lamaran (relasi lewat API) (132 ms)
+    √ User database satu service tidak bisa mengakses database service lain (132 ms)
+    √ Data tersimpan di database milik service yang benar (273 ms)
+    √ Password disimpan sebagai hash bcrypt, bukan plaintext (134 ms)
+  R4a: JWT & tepat 2 role (PENCARI, PERUSAHAAN)
+    √ Register mengembalikan JWT dan tidak mengembalikan password (114 ms)
+    √ Login pencari & perusahaan menghasilkan JWT dengan role yang benar (80 ms)
+    √ Password salah -> 401 (74 ms)
+    √ Akun pencari tidak bisa login di endpoint perusahaan (81 ms)
+    √ Tanpa token -> 401; token rusak -> 401 (3 ms)
+    √ Token dengan role dipalsukan (ditandatangani secret lain) -> 401 (3 ms)
+    √ Role selain PENCARI/PERUSAHAAN ditolak walaupun tanda tangan valid (2 ms)
+    √ RBAC: PENCARI tidak boleh membuat lowongan (403) (3 ms)
+    √ RBAC: PERUSAHAAN tidak boleh mengakses profil pencari miliknya (403) (2 ms)
+  R4b: REST API: CRUD lowongan, lamaran, status
+    √ Perusahaan membuat lowongan (companyId dari JWT) (51 ms)
+    √ Validasi request: salaryMin > salaryMax ditolak (400); field tidak dikenal ditolak (400) (12 ms)
+    √ Publik dapat melihat daftar & detail lowongan (12 ms)
+    √ Perusahaan A dapat mengubah lowongannya; Perusahaan B ditolak (403) (55 ms)
+    √ Pencari mengelola profil, pendidikan, keahlian, CV miliknya (165 ms)
+    √ Pencari B tidak bisa menghapus keahlian milik Pencari A (403) (22 ms)
+    √ Pencari mengirim lamaran; seekerId di body DITOLAK (identitas hanya dari JWT) (47 ms)
+    √ Lamaran ganda -> 409; perusahaan tidak boleh melamar -> 403; lowongan fiktif -> 404 (30 ms)
+    √ Daftar lamaran terisolasi per pemilik (49 ms)
+    √ Detail lamaran: Pencari B & Perusahaan B ditolak (403) (23 ms)
+    √ Status: hanya perusahaan pemilik lowongan; transisi tervalidasi; riwayat tercatat (98 ms)
+    √ Perusahaan hanya bisa melihat profil pencari yang melamar ke lowongannya (33 ms)
+  R2: Endpoint komposisi GET /api/v1/lamaran/:id/lengkap
+    √ Menggabungkan data dari 3 service dengan data nyata (19 ms)
+    √ Pencari pemilik dapat mengakses; pihak lain ditolak (403); tanpa login 401 (35 ms)
+    √ Lamaran tidak ada -> 404 (6 ms)
+  R4c: GraphQL menggabungkan data dari ketiga microservice
+    √ Query daftar lowongan + field perusahaan (40 ms)
+    √ Query detail lowongan (19 ms)
+    √ Query profil pencari (milik sendiri, butuh JWT) (16 ms)
+    √ Query lamaranLengkap: service-lamaran + service-pencari + service-lowongan dalam satu request (23 ms)
+    √ GraphQL tetap menerapkan otorisasi (perusahaan lain ditolak) (10 ms)
+  R5: API Versioning /v1 dan /v2
+    √ v1 GET /lowongan -> array datar (kontrak lama) (15 ms)
+    √ v2 GET /lowongan -> envelope {data, meta} + objek company & salary bersarang (kontrak baru) (14 ms)
+    √ Versi yang tidak ada (v3) -> 404 (1 ms)
+  Soft delete lowongan
+    √ Lowongan dihapus tidak tampil publik, tetapi lamaran lama tetap dapat dikomposisi (70 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       51 passed, 51 total
+Snapshots:   0 total
+Time:        8.453 s, estimated 9 s
+Ran all test suites.
