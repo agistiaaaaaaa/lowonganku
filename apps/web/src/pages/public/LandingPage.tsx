@@ -1,20 +1,26 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { ArrowRight, BadgeCheck, Bell, FileCheck2, MapPin, Search, ShieldCheck, UserRoundPlus, Zap } from 'lucide-react';
+import { ArrowRight, BadgeCheck, FileCheck2, MapPin, Search, ShieldCheck, Zap } from 'lucide-react';
 
 import { CategoryDirectory } from '../../features/jobs/CategoryDirectory';
 import { useLatestJobs } from '../../features/jobs/queries';
 import { HeroScene } from '../../components/common/HeroScene';
+import { HowItWorks } from '../../components/common/HowItWorks';
 import { JobCard } from '../../components/common/JobCard';
 import { Button, ButtonLink } from '../../components/ui/Button';
 import { ListSkeleton, Skeleton } from '../../components/ui/Loading';
 import { ErrorState } from '../../components/ui/States';
-import { useAuth, homeFor } from '../../features/auth/AuthContext';
 import { formatSalary } from '../../utils/format';
+
+const REASONS = [
+  { icon: MapPin, title: 'Fokus lokal', text: 'Lowongan dari perusahaan di Lombok dan sekitarnya.' },
+  { icon: Zap, title: 'Isi sekali saja', text: 'Profil tersimpan dan dipakai lagi untuk setiap lamaran.' },
+  { icon: FileCheck2, title: 'Riwayat jelas', text: 'Setiap perubahan status lamaran tercatat dan bisa dilihat kembali.' },
+  { icon: ShieldCheck, title: 'Privasi terjaga', text: 'Profil dan CV hanya terlihat oleh perusahaan yang Anda lamar.' },
+];
 
 export function LandingPage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
   const [q, setQ] = useState('');
   const [lokasi, setLokasi] = useState('');
   const latest = useLatestJobs();
@@ -97,14 +103,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* KATEGORI */}
-      <section className="container-page grid gap-8 py-20 lg:grid-cols-[18rem_1fr] lg:gap-16 lg:py-28" aria-labelledby="kategori-title">
-        <div>
-          <h2 id="kategori-title" className="text-balance text-3xl font-bold leading-tight sm:text-4xl">Pilih bidang Anda</h2>
-          <p className="mt-4 max-w-sm leading-relaxed text-muted">Mulai dari keahlian yang Anda punya, lalu lihat siapa yang sedang mencarinya.</p>
-        </div>
-        <CategoryDirectory />
-      </section>
+      <CategoryDirectory />
 
       {/* LOWONGAN LAINNYA */}
       {(latest.isLoading || latest.error || more.length > 0) && (
@@ -123,71 +122,23 @@ export function LandingPage() {
         </section>
       )}
 
-      {/* CARA KERJA */}
-      <section id="cara-kerja" className="container-page scroll-mt-19 pb-12 pt-20" aria-labelledby="cara-title">
-        <div className="rounded-[2rem] bg-sand-100 px-6 py-12 sm:px-12">
-          <h2 id="cara-title" className="text-center text-2xl font-bold sm:text-3xl">Cara kerja LowonganKu</h2>
-          <p className="mx-auto mt-2 max-w-lg text-center text-muted">Tiga langkah sederhana dari mencari hingga diterima.</p>
-          <ol className="mt-10 grid gap-6 md:grid-cols-3">
-            {[
-              { icon: <UserRoundPlus className="size-5" />, title: 'Buat profil', text: 'Daftar gratis, lengkapi pendidikan, keahlian, dan CV Anda.' },
-              { icon: <Search className="size-5" />, title: 'Temukan & lamar', text: 'Cari lowongan berdasarkan kategori dan lokasi, lalu lamar dengan satu klik.' },
-              { icon: <Bell className="size-5" />, title: 'Pantau status', text: 'Lihat perkembangan lamaran: menunggu, ditinjau, diterima, atau ditolak.' },
-            ].map((s, i) => (
-              <li key={s.title} className="relative rounded-3xl bg-white p-6 shadow-soft">
-                <span className="absolute right-6 top-5 font-display text-5xl font-bold text-sand-200" aria-hidden>{i + 1}</span>
-                <span className="flex size-11 items-center justify-center rounded-2xl bg-pine-900 text-sand-300" aria-hidden>{s.icon}</span>
-                <h3 className="mt-5 text-lg font-semibold">{s.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{s.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <HowItWorks />
 
-      {/* KEUNTUNGAN */}
-      <section className="container-page py-12" aria-labelledby="untung-title">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr] lg:items-center">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-pine-500">Untuk pencari kerja</p>
-            <h2 id="untung-title" className="mt-2 text-2xl font-bold sm:text-3xl">Melamar kerja tanpa ribet</h2>
-            <p className="mt-3 text-muted">Semua yang Anda butuhkan untuk mendapatkan pekerjaan lokal, dalam satu tempat.</p>
-            {!user && <ButtonLink to="/daftar" className="mt-6">Buat akun gratis</ButtonLink>}
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {[
-              { icon: <MapPin className="size-5" />, title: 'Fokus lokal', text: 'Lowongan dari perusahaan di sekitar Anda, bukan dari kota lain.' },
-              { icon: <Zap className="size-5" />, title: 'Lamar cepat', text: 'Profil tersimpan sekali, dipakai untuk setiap lamaran.' },
-              { icon: <FileCheck2 className="size-5" />, title: 'Status transparan', text: 'Riwayat perubahan status lamaran tercatat lengkap.' },
-              { icon: <ShieldCheck className="size-5" />, title: 'Privasi terjaga', text: 'Profil hanya terlihat oleh perusahaan yang Anda lamar.' },
-            ].map((b) => (
-              <div key={b.title} className="rounded-3xl border border-line bg-white p-6">
-                <span className="flex size-10 items-center justify-center rounded-xl bg-sand-100 text-pine-800" aria-hidden>{b.icon}</span>
-                <h3 className="mt-4 font-semibold">{b.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted">{b.text}</p>
+      {/* ALASAN; ajakan untuk perusahaan menyusul di Footer */}
+      <section className="border-t border-line pb-28 pt-16 lg:pb-36 lg:pt-20" aria-labelledby="alasan-title">
+        <div className="container-page grid gap-10 lg:grid-cols-[18rem_1fr] lg:gap-16">
+          <h2 id="alasan-title" className="text-balance text-3xl font-bold leading-tight sm:text-4xl">Melamar kerja tanpa ribet</h2>
+          <dl className="grid gap-x-12 gap-y-9 sm:grid-cols-2">
+            {REASONS.map(({ icon: Icon, title, text }) => (
+              <div key={title} className="flex gap-4">
+                <Icon className="mt-0.5 size-6 shrink-0 text-sand-500" strokeWidth={1.5} aria-hidden />
+                <div>
+                  <dt className="font-display text-lg font-semibold leading-tight">{title}</dt>
+                  <dd className="mt-2 leading-relaxed text-muted">{text}</dd>
+                </div>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA PERUSAHAAN */}
-      <section className="container-page py-12">
-        <div className="relative overflow-hidden rounded-[2rem] bg-pine-950 px-6 py-14 text-center sm:px-12">
-          <div aria-hidden className="absolute inset-0 bg-[radial-gradient(50%_80%_at_50%_0%,rgb(232_195_126/0.25),transparent_70%)]" />
-          <div className="relative">
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-sand-300">Untuk perusahaan</p>
-            <h2 className="text-balance mx-auto mt-3 max-w-2xl text-3xl font-bold text-white sm:text-4xl">Temukan talenta lokal terbaik untuk tim Anda</h2>
-            <p className="mx-auto mt-4 max-w-xl text-pine-100/80">Pasang lowongan, kelola pelamar, dan perbarui status lamaran dari satu dashboard.</p>
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              {user?.role === 'PERUSAHAAN'
-                ? <ButtonLink to={homeFor(user.role)} variant="sand" size="lg">Buka dashboard perusahaan</ButtonLink>
-                : <>
-                  <ButtonLink to="/daftar?tipe=perusahaan" variant="sand" size="lg">Daftarkan perusahaan</ButtonLink>
-                  <ButtonLink to="/masuk?tipe=perusahaan" size="lg" className="border border-white/20 bg-transparent hover:bg-white/10">Masuk sebagai perusahaan</ButtonLink>
-                </>}
-            </div>
-          </div>
+          </dl>
         </div>
       </section>
     </>

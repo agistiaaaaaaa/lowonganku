@@ -215,10 +215,125 @@
 @keyframes hero-float { to { transform: translateY(-0.5rem); } }
 @keyframes hero-status { 0% { opacity: 0; transform: translateY(0.6rem) scale(0.94); } 4%, 30% { opacity: 1; transform: none; } 34%, 100% { opacity: 0; transform: translateY(-0.6rem); } }
 
+/* Bidang pekerjaan: deretan jendela lengkung. Aturan dasar = terbuka (layar kecil); di >= 64rem hanya yang aktif terbuka. */
+@layer components {
+  .arcade {
+    display: flex;
+    gap: 1rem;
+    padding-block: 0.5rem;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    scrollbar-width: none;
+  }
+  .arcade::-webkit-scrollbar { display: none; }
+  .arcade > li { flex: 0 0 min(72vw, 17rem); min-width: 0; scroll-snap-align: start; }
+  .arcade-window {
+    position: relative;
+    display: block;
+    height: 30rem;
+    overflow: hidden;
+    border-radius: 12rem 12rem 1.5rem 1.5rem;
+    background: #133f38;
+    isolation: isolate;
+    transition: box-shadow 0.5s, border-radius 0.6s;
+  }
+  .arcade-window::after { content: ''; position: absolute; inset: 0.5rem; border: 1px solid rgb(232 195 126 / 0.45); border-radius: 11.5rem 11.5rem 1.1rem 1.1rem; pointer-events: none; }
+  .arcade-portrait {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 22.5rem;
+    max-width: none;
+    height: auto;
+    margin-left: -11.25rem;
+    mask-image: linear-gradient(to bottom, transparent, #000 9%);
+    transform-origin: 50% 30%;
+    transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.6s;
+  }
+  .arcade-sun { position: absolute; top: 5rem; left: 50%; display: flex; width: 9rem; height: 9rem; margin-left: -4.5rem; align-items: center; justify-content: center; border-radius: 50%; background: linear-gradient(to bottom, #f3cf85, #c9964a); color: var(--color-pine-900); }
+  .arcade-floor { position: absolute; inset: auto 0 0; height: 12rem; background: linear-gradient(to top, var(--color-pine-950) 48%, rgb(10 37 34 / 0.8) 66%, transparent); }
+  .arcade-count { display: none; position: absolute; inset: auto 0 0; height: 7.25rem; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 0.25rem; transition: opacity 0.25s; }
+  .arcade-jobs { position: absolute; inset: auto 0 0; height: 8rem; display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; padding-inline: 1.5rem; }
+  .arcade-caption { display: block; }
+  .arcade-go { flex: none; color: var(--color-sand-500); transition: transform 0.3s, opacity 0.3s; }
+  .arcade a:hover .arcade-go { transform: translateX(0.25rem); }
+  .arcade a:focus-visible .arcade-window { box-shadow: 0 0 0 3px var(--color-canvas), 0 0 0 6px var(--color-pine-600); }
+
+  @media (width >= 64rem) {
+    .arcade { gap: 0.75rem; }
+    .arcade > li { flex: 1 1 0; transition: flex-grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .arcade > li[data-active='true'] { flex-grow: 3.3; }
+    .arcade > li[data-active='true'] .arcade-window { box-shadow: 0 30px 50px -28px rgb(10 37 34 / 0.65); }
+    .arcade > li[data-active='false'] .arcade-window { border-radius: 4rem 4rem 1rem 1rem; }
+    .arcade > li[data-active='false'] .arcade-window::after { border-radius: 3.5rem 3.5rem 0.6rem 0.6rem; }
+    .arcade-jobs { width: 19rem; transition: opacity 0.35s 0.2s; }
+    .arcade-count { display: flex; }
+    .arcade > li[data-active='true'] .arcade-count,
+    .arcade > li[data-active='false'] :is(.arcade-jobs, .arcade-go) { opacity: 0; }
+    .arcade > li[data-active='false'] .arcade-jobs { transition: opacity 0.1s; }
+    .arcade > li[data-active='false'] .arcade-portrait { transform: translateY(1.25rem) scale(0.94); filter: brightness(0.87) saturate(0.92); }
+    .arcade > li[data-active='false'] :is(.arcade-caption, .arcade-go) { display: none; }
+  }
+}
+
+/* Cara kerja: lengkung jendela dengan matahari yang naik mengikuti langkah, dan contoh layar yang bergerak sekali. */
+@layer components {
+  .step-arch {
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    bottom: 0;
+    width: min(88%, 33rem);
+    height: 90%;
+    translate: -50% 0;
+    overflow: hidden;
+    border-radius: 999px 999px 0 0;
+    background: linear-gradient(to top, #d9a94f, #8c8a56 38%, #2c6055 72%, #1c3f3a);
+    box-shadow: 0 0 0 1px rgb(232 195 126 / 0.5), 0 0 0 12px rgb(232 195 126 / 0.08);
+  }
+  .step-sun {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    width: 9rem;
+    aspect-ratio: 1;
+    margin-left: -4.5rem;
+    border-radius: 50%;
+    background: #f6dca4;
+    box-shadow: 0 0 5rem 1.5rem rgb(246 220 164 / 0.55);
+    transform: translateY(calc(var(--step) * -5.25rem));
+    transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .step-in { animation: step-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both; }
+  .step-out { animation: step-out 0.25s ease-in var(--d, 0s) both; }
+  .step-fill { transform-origin: left; animation: step-x 2.2s cubic-bezier(0.3, 0, 0.2, 1) 0.4s both; }
+  .step-grow { transform-origin: top; animation: step-y 0.7s ease-out var(--d, 0s) both; }
+  .step-type { animation: step-type 1s steps(17) 0.4s both; }
+  .step-timer { animation: step-x 7s linear both; }
+
+  /* Ajakan perusahaan: lengkung bertingkat, matahari naik saat disorot. */
+  .invite-arches { display: none; }
+  @media (width >= 64rem) {
+    .invite-arches { position: absolute; z-index: -1; right: 5rem; bottom: 0; display: block; width: 22rem; height: 86%; overflow: hidden; border-radius: 999px 999px 0 0; }
+    .invite-arches > * { position: absolute; left: 50%; bottom: 0; translate: -50% 0; border-radius: 999px 999px 0 0; }
+    .invite-arches > span:nth-child(1) { width: 100%; height: 100%; background: rgb(15 61 58 / 0.14); }
+    .invite-arches > span:nth-child(2) { width: 74%; height: 82%; background: rgb(15 61 58 / 0.3); }
+    .invite-arches > span:nth-child(3) { width: 48%; height: 64%; background: var(--color-pine-900); }
+    .invite-arches > i { width: 5rem; height: 5rem; border-radius: 50%; background: #f6dca4; transform: translateY(35%); transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .invite:hover .invite-arches > i { transform: translateY(-85%); }
+  }
+}
+@keyframes step-in { from { opacity: 0; transform: translateY(0.75rem); } }
+@keyframes step-out { to { opacity: 0; } }
+@keyframes step-x { from { transform: scaleX(0); } }
+@keyframes step-y { from { transform: scaleY(0); } }
+@keyframes step-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
 @media (prefers-reduced-motion: reduce) {
   .hero-status > span:last-child { opacity: 1 !important; animation: none !important; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
