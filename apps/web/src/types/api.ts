@@ -131,7 +131,10 @@ export interface Resume {
   id: string;
   profileId: string;
   title: string;
+  /** Tautan luar, atau path Gateway (wajib token) jika CV diunggah. */
   fileUrl: string;
+  fileName?: string | null;
+  fileSize?: number | null;
   isPrimary: boolean;
   uploadedAt: string;
 }

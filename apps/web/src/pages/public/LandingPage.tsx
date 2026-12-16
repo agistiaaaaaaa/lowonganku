@@ -162,7 +162,7 @@ export function LandingPage() {
           <p className="mx-auto mt-2 max-w-lg text-center text-muted">Tiga langkah sederhana dari mencari hingga diterima.</p>
           <ol className="mt-10 grid gap-6 md:grid-cols-3">
             {[
-              { icon: <UserRoundPlus className="size-5" />, title: 'Buat profil', text: 'Daftar gratis, lengkapi pendidikan, keahlian, dan tautan CV Anda.' },
+              { icon: <UserRoundPlus className="size-5" />, title: 'Buat profil', text: 'Daftar gratis, lengkapi pendidikan, keahlian, dan CV Anda.' },
               { icon: <Search className="size-5" />, title: 'Temukan & lamar', text: 'Cari lowongan berdasarkan kategori dan lokasi, lalu lamar dengan satu klik.' },
               { icon: <Bell className="size-5" />, title: 'Pantau status', text: 'Lihat perkembangan lamaran: menunggu, ditinjau, diterima, atau ditolak.' },
             ].map((s, i) => (

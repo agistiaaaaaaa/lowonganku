@@ -2,7 +2,7 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useNavigate, useParams } from 'react-router';
-import { Info, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useCategories, useJob, useSaveJob } from '../../features/jobs/queries';
 import { useAuth } from '../../features/auth/AuthContext';
 import { PageHeader } from '../../components/common/PageHeader';
@@ -155,12 +155,6 @@ function JobForm({ job }: { job?: Vacancy }) {
               <Field label="Maksimum" error={errors.salaryMax?.message}>{(a) => <Input {...a} type="number" inputMode="numeric" min={0} step={50000} placeholder="5000000" {...register('salaryMax')} />}</Field>
             </CardBody>
           </Card>
-          {job && (
-            <p className="flex gap-2 rounded-2xl bg-sand-100 p-4 text-xs leading-relaxed text-pine-900">
-              <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-              Kategori, gaji, dan batas lamaran yang sudah diisi tidak dapat dikosongkan kembali melalui API saat ini; ganti dengan nilai baru bila perlu.
-            </p>
-          )}
           <div className="flex gap-2">
             <ButtonLink to="/perusahaan/lowongan" variant="outline" className="flex-1">Batal</ButtonLink>
             <Button type="submit" className="flex-1" loading={save.isPending}>{job ? 'Simpan' : 'Pasang'}</Button>

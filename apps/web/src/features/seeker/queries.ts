@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { seekerApi, type EducationInput, type ProfileInput, type ResumeInput, type SkillInput } from '../../services/seeker-api';
+import { seekerApi, type EducationInput, type ProfileInput, type ResumeInput, type ResumeUpload, type SkillInput } from '../../services/seeker-api';
 
 export const seekerKeys = {
   profile: ['seeker', 'profile'] as const,
@@ -23,4 +23,5 @@ export const useRemoveEducation = () => useProfileMutation((id: string) => seeke
 export const useAddSkill = () => useProfileMutation((v: SkillInput) => seekerApi.addSkill(v));
 export const useRemoveSkill = () => useProfileMutation((id: string) => seekerApi.removeSkill(id));
 export const useAddResume = () => useProfileMutation((v: ResumeInput) => seekerApi.addResume(v));
+export const useUploadResume = () => useProfileMutation((v: ResumeUpload) => seekerApi.uploadResume(v));
 export const useRemoveResume = () => useProfileMutation((id: string) => seekerApi.removeResume(id));

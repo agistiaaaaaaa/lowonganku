@@ -3,6 +3,7 @@ import { useParams } from 'react-router';
 import { Cake, ExternalLink, FileText, GraduationCap, Mail, MapPin, Phone } from 'lucide-react';
 import { useApplicationComposite, useUpdateApplicationStatus } from '../../features/applications/queries';
 import { useSeekerById } from '../../features/seeker/queries';
+import { ResumeLink } from '../../features/seeker/ResumeLink';
 import { PageHeader } from '../../components/common/PageHeader';
 import { StatusTimeline } from '../../components/common/StatusTimeline';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
@@ -89,13 +90,13 @@ export function CompanyApplicantDetailPage() {
               <div>
                 <p className="text-sm font-semibold">CV terlampir</p>
                 {seeker.resume ? (
-                  <a href={seeker.resume.fileUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-2 rounded-xl border border-line px-4 py-2.5 text-sm font-medium transition hover:border-pine-300">
+                  <ResumeLink resume={seeker.resume} className="mt-2 inline-flex items-center gap-2 rounded-xl border border-line px-4 py-2.5 text-sm font-medium transition hover:border-pine-300">
                     <FileText className="size-4 text-pine-600" aria-hidden />{seeker.resume.title}<ExternalLink className="size-3.5 text-muted" aria-hidden />
-                  </a>
+                  </ResumeLink>
                 ) : <p className="mt-1 text-sm text-muted">Pelamar tidak melampirkan CV.</p>}
                 {fullProfile.isLoading ? <Skeleton className="mt-3 h-4 w-40" /> : p && p.resumes.filter((r) => r.id !== seeker.resume?.id).length > 0 && (
                   <p className="mt-3 text-xs text-muted">CV lain di profil: {p.resumes.filter((r) => r.id !== seeker.resume?.id).map((r, i) => (
-                    <span key={r.id}>{i > 0 && ', '}<a href={r.fileUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-pine-700 hover:underline">{r.title}</a></span>
+                    <span key={r.id}>{i > 0 && ', '}<ResumeLink resume={r} className="font-medium text-pine-700 hover:underline">{r.title}</ResumeLink></span>
                   ))}</p>
                 )}
               </div>

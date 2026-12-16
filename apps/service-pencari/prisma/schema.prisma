@@ -92,9 +92,22 @@ model Resume {
   title      String        @db.VarChar(150)
   fileUrl    String        @map("file_url") @db.VarChar(500)
   isPrimary  Boolean       @default(false) @map("is_primary")
+  /// Terisi hanya untuk CV yang diunggah (bukan tautan luar).
+  fileName   String?       @map("file_name") @db.VarChar(200)
+  fileSize   Int?          @map("file_size")
   uploadedAt DateTime      @default(now()) @map("uploaded_at")
   profile    SeekerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  file       ResumeFile?
 
   @@index([profileId])
   @@map("resumes")
+}
+
+/// Isi PDF dipisah dari resumes agar daftar CV tidak ikut memuat berkas.
+model ResumeFile {
+  resumeId String @id @map("resume_id") @db.Char(36)
+  data     Bytes  @db.MediumBlob
+  resume   Resume @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+
+  @@map("resume_files")
 }

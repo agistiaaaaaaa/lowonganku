@@ -82,12 +82,10 @@ Daftar lamaran dari `GET /lamaran` hanya berisi ID; judul lowongan dan nama pela
 
 ## Keterbatasan (berasal dari kontrak backend saat ini)
 
-1. CV berupa **tautan** (URL), bukan unggah berkas: backend belum menyediakan endpoint upload.
-2. Saat mengedit lowongan, kategori, gaji, dan batas lamaran yang sudah terisi tidak dapat
-   dikosongkan kembali (DTO update mengabaikan nilai kosong); UI memberi tahu hal ini.
-3. Memperbarui persyaratan lowongan mengganti seluruh daftar persyaratan (perilaku backend).
-4. Hapus lowongan bersifat *soft delete* (lowongan hilang dari daftar publik dan daftar perusahaan).
-5. Bundle utama ±555 kB (±171 kB gzip); dashboard sudah dipisah per halaman.
+1. CV dapat **diunggah (PDF, maks. 5 MB, 5 berkas)** atau berupa tautan. Berkas disimpan di `db_pencari.resume_files` dan hanya dapat dibuka pemilik serta perusahaan yang dilamar.
+2. Memperbarui persyaratan lowongan mengganti seluruh daftar persyaratan (perilaku backend).
+3. Hapus lowongan bersifat *soft delete* (lowongan hilang dari daftar publik dan daftar perusahaan).
+4. Bundle utama ±555 kB (±171 kB gzip); dashboard sudah dipisah per halaman.
 
 ## Menjalankan
 

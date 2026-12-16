@@ -266,9 +266,27 @@ try {
     await sk.eval(`(() => { const f = [...document.querySelectorAll('label')].find((l) => l.textContent.includes('Nama keahlian')).control.form; f.requestSubmit(); })()`);
     await sk.waitFor(`[...document.querySelectorAll('#keahlian *')].some((e) => e.children.length === 0 && e.textContent.includes('Microsoft Excel'))`, 'keahlian tampil');
     await sk.fill('Judul CV', 'CV Andi 2026');
-    await sk.fill('Tautan CV', 'https://example.com/cv-andi.pdf');
+    // Berkas bukan PDF ditolak di form, lalu PDF sungguhan diunggah.
+    const attach = (name, type) => sk.eval(`(() => {
+      const el = document.querySelector('#cv input[type=file]');
+      const dt = new DataTransfer();
+      dt.items.add(new File(['%PDF-1.4\\n%%EOF'], '${name}', { type: '${type}' }));
+      el.files = dt.files;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    await attach('foto.png', 'image/png');
+    await sk.click('Unggah CV');
+    await sk.waitFor(`document.querySelector('#cv').innerText.includes('Berkas harus berformat PDF')`, 'validasi jenis berkas');
+    await attach('cv-andi.pdf', 'application/pdf');
+    await sk.click('Unggah CV');
+    await sk.waitFor(`document.querySelector('#cv')?.innerText.includes('CV Andi 2026') && document.querySelector('#cv').innerText.includes('cv-andi.pdf')`, 'CV tampil');
+    await sk.waitFor(`!document.querySelector('#cv input[type=file]').files.length && !document.querySelector('#cv form input:not([type])')?.value`, 'form CV kosong setelah unggah');
+    await sk.fill('Judul CV', 'Portofolio Andi');
+    await sk.click('Tautan', '#cv button');
+    await sk.waitFor(`document.querySelector('#cv input[type=url]')`, 'form tautan');
+    await sk.fill('Tautan CV', 'https://example.com/porto-andi');
     await sk.click('Tambah CV');
-    await sk.waitFor(`document.querySelector('#cv')?.innerText.includes('CV Andi 2026')`, 'CV tampil');
+    await sk.waitFor(`document.querySelector('#cv')?.innerText.includes('Portofolio Andi')`, 'CV tautan tampil');
     await sk.click('Tambah', '#pendidikan button');
     await sk.waitFor(`document.querySelector('[role=dialog]')`, 'modal pendidikan');
     await sk.fill('Institusi', 'STMIK Lombok');
@@ -280,7 +298,7 @@ try {
     await sk.waitFor(`!document.querySelector('[role=dialog]') && document.querySelector('#pendidikan')?.innerText.includes('STMIK Lombok')`, 'pendidikan tampil');
     await sleep(400);
     await sk.shot('09b-profil-pencari.png', true);
-    return 'profil + 1 pendidikan + 1 keahlian + 1 CV tersimpan via API';
+    return 'profil + 1 pendidikan + 1 keahlian + CV PDF + CV tautan tersimpan via API';
   });
 
   await step('10. Guard role: pencari membuka /perusahaan → kembali ke /pencari', async () => {

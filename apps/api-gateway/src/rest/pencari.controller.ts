@@ -1,9 +1,13 @@
-import { Body, Controller, Delete, ForbiddenException, Get, HttpCode, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
-import { Role } from '@lowonganku/common';
+import {
+  BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Header, HttpCode, Param, ParseUUIDPipe, Post, Put,
+  StreamableFile, UploadedFile, UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { MAX_RESUME_BYTES, ResumeFilePayload, Role } from '@lowonganku/common';
 import { CurrentUser, Roles } from '../auth/decorators';
 import { AuthUser } from '../auth/auth.types';
 import { ServicesClient } from '../services.client';
-import { KeahlianDto, PendidikanDto, ResumeDto, UpdateProfilDto } from './dto';
+import { KeahlianDto, PendidikanDto, ResumeDto, UpdateProfilDto, UploadResumeDto } from './dto';
 
 const S = 'service-pencari';
 
@@ -58,6 +62,37 @@ export class PencariController {
   addResume(@CurrentUser() u: AuthUser, @Body() dto: ResumeDto) {
     return this.services.call(S, '/pencari/me/resume', u, { method: 'POST', body: dto });
   }
+  /** Unggah CV PDF: multipart/form-data dengan field file, title, isPrimary. */
+  @Post('resume/upload') @Roles(Role.PENCARI)
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_RESUME_BYTES, files: 1, fields: 5 } }))
+  uploadResume(
+    @CurrentUser() u: AuthUser,
+    @Body() dto: UploadResumeDto,
+    @UploadedFile() file?: { originalname: string; buffer: Buffer },
+  ) {
+    if (!file?.buffer.length) throw new BadRequestException('Berkas CV wajib dilampirkan');
+    // multer membaca nama berkas sebagai latin1.
+    const fileName = Buffer.from(file.originalname, 'latin1').toString('utf8').slice(-200);
+    return this.services.call(S, '/pencari/me/resume/upload', u, {
+      method: 'POST', timeoutMs: 15000, body: { ...dto, fileName, data: file.buffer.toString('base64') },
+    });
+  }
+
+  /** PENCARI: CV miliknya. PERUSAHAAN: CV pencari yang pernah melamar ke perusahaan ini. */
+  @Get('resume/:id/file') @Roles(Role.PENCARI, Role.PERUSAHAAN)
+  @Header('Cache-Control', 'private, no-store')
+  async resumeFile(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    const file = await this.services.call<ResumeFilePayload>(S, `/pencari/resume/${id}/file`, 'SERVICE', { timeoutMs: 15000 });
+    const allowed = u.role === Role.PENCARI
+      ? file.ownerId === u.sub
+      : (await this.services.call<{ related: boolean }>('service-lamaran', `/lamaran/relasi/${file.ownerId}`, u)).related;
+    if (!allowed) throw new ForbiddenException('Anda tidak berhak membuka CV ini');
+    return new StreamableFile(Buffer.from(file.data, 'base64'), {
+      type: 'application/pdf',
+      disposition: `inline; filename*=UTF-8''${encodeURIComponent(file.fileName)}`,
+    });
+  }
+
   @Delete('resume/:id') @Roles(Role.PENCARI) @HttpCode(204)
   async deleteResume(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     await this.services.call(S, `/pencari/me/resume/${id}`, u, { method: 'DELETE' });

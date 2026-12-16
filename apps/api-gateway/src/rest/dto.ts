@@ -55,6 +55,12 @@ export class ResumeDto {
   @OptionalNotNull() @IsBoolean() isPrimary?: boolean;
 }
 
+/** Field teks pada multipart/form-data; berkas PDF dibaca terpisah oleh FileInterceptor. */
+export class UploadResumeDto {
+  @Trim() @IsString() @MinLength(2) @MaxLength(150) title: string;
+  @OptionalNotNull() @Transform(({ value }) => (value === 'true' ? true : value === 'false' ? false : value)) @IsBoolean() isPrimary?: boolean;
+}
+
 // ---------- Perusahaan & Lowongan ----------
 export class UpdatePerusahaanDto {
   @OptionalNotNull() @Trim() @IsString() @MinLength(2) @MaxLength(150) name?: string;

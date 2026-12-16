@@ -1,6 +1,6 @@
 import { Type } from 'class-transformer';
 import {
-  IsDateString, IsEmail, IsEnum, IsInt, IsNumber, IsOptional, IsString, IsUrl, IsBoolean,
+  IsBase64, IsDateString, IsEmail, IsEnum, IsInt, IsNumber, IsOptional, IsString, IsUrl, IsBoolean,
   Max, MaxLength, Min, MinLength,
 } from 'class-validator';
 
@@ -45,4 +45,12 @@ export class ResumeDto {
   @IsString() @MaxLength(150) title: string;
   @IsUrl({ require_tld: false }) @MaxLength(500) fileUrl: string;
   @IsOptional() @IsBoolean() isPrimary?: boolean;
+}
+
+export class UploadResumeDto {
+  @IsString() @MinLength(2) @MaxLength(150) title: string;
+  @IsString() @MinLength(1) @MaxLength(200) fileName: string;
+  @IsOptional() @IsBoolean() isPrimary?: boolean;
+  /** Isi PDF (base64). */
+  @IsBase64() data: string;
 }

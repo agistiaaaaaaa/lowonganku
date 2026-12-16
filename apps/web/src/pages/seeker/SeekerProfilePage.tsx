@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ExternalLink, FileText, GraduationCap, Pencil, Plus, Star, Trash2, X } from 'lucide-react';
+import { ExternalLink, FileText, GraduationCap, Pencil, Plus, Star, Trash2, Upload, X } from 'lucide-react';
 import {
-  useAddResume, useAddSkill, useRemoveEducation, useRemoveResume, useRemoveSkill, useSaveEducation, useSeekerProfile, useUpdateProfile,
+  useAddResume, useAddSkill, useRemoveEducation, useRemoveResume, useRemoveSkill, useSaveEducation, useSeekerProfile, useUpdateProfile, useUploadResume,
 } from '../../features/seeker/queries';
+import { ResumeLink } from '../../features/seeker/ResumeLink';
+import { MAX_RESUME_BYTES } from '../../services/seeker-api';
+import { cn } from '../../components/ui/cn';
 import { PageHeader } from '../../components/common/PageHeader';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
 import { Card, CardBody, CardHeader } from '../../components/ui/Card';
@@ -19,7 +22,7 @@ import { EmptyState, ErrorState } from '../../components/ui/States';
 import { useToast } from '../../components/ui/Toast';
 import { toApiError } from '../../services/api-client';
 import type { Education, SeekerProfile, SkillLevel } from '../../types/api';
-import { EDUCATION_LEVELS, SKILL_LEVEL_LABEL, formatDate } from '../../utils/format';
+import { EDUCATION_LEVELS, SKILL_LEVEL_LABEL, formatBytes, formatDate } from '../../utils/format';
 
 /** string kosong -> undefined; selain itu angka. Untuk input number opsional. */
 const optionalNumber = (schema: z.ZodNumber) => z.preprocess((v) => (v === '' || v === null || v === undefined ? undefined : Number(v)), schema.optional());
@@ -281,33 +284,29 @@ function SkillSection({ items }: { items: SeekerProfile['skills'] }) {
 
 // -------------------------------------------------------------------------------------------
 const resumeSchema = z.object({
+  source: z.enum(['file', 'link']),
   title: z.string().trim().min(2, 'Judul minimal 2 karakter').max(150),
-  fileUrl: z.string().trim().url('Masukkan URL lengkap, mis. https://drive.google.com/…').max(500)
-    .refine((v) => /^https?:\/\//i.test(v), 'URL harus diawali http:// atau https://'),
+  fileUrl: z.string().trim().max(500),
+  file: z.custom<FileList | undefined>(),
   isPrimary: z.boolean(),
+}).superRefine((v, ctx) => {
+  const fail = (path: 'file' | 'fileUrl', message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
+  if (v.source === 'link') {
+    if (!/^https?:\/\//i.test(v.fileUrl) || !z.string().url().safeParse(v.fileUrl).success) fail('fileUrl', 'Masukkan URL lengkap, mis. https://drive.google.com/…');
+    return;
+  }
+  const f = v.file?.[0];
+  if (!f) fail('file', 'Pilih berkas PDF');
+  else if (!/\.pdf$/i.test(f.name)) fail('file', 'Berkas harus berformat PDF');
+  else if (f.size > MAX_RESUME_BYTES) fail('file', 'Ukuran berkas maksimal 5 MB');
 });
 type ResumeValues = z.infer<typeof resumeSchema>;
 
 function ResumeSection({ items }: { items: SeekerProfile['resumes'] }) {
-  const add = useAddResume();
   const remove = useRemoveResume();
   const toast = useToast();
+  const [form, setForm] = useState<{ id: number; source: ResumeValues['source'] }>({ id: 0, source: 'file' });
   const [deleting, setDeleting] = useState<{ id: string; title: string } | null>(null);
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<ResumeValues>({
-    resolver: zodResolver(resumeSchema),
-    values: { title: '', fileUrl: '', isPrimary: items.length === 0 },
-    resetOptions: { keepDirtyValues: true },
-  });
-
-  const onSubmit = handleSubmit(async (v) => {
-    try {
-      await add.mutateAsync(v);
-      toast.success('CV ditambahkan');
-      reset({ title: '', fileUrl: '', isPrimary: false });
-    } catch (err) {
-      toast.error('Gagal menambah CV', toApiError(err).message);
-    }
-  });
 
   const confirmDelete = async () => {
     if (!deleting) return;
@@ -322,7 +321,7 @@ function ResumeSection({ items }: { items: SeekerProfile['resumes'] }) {
 
   return (
     <Card id="cv" className="scroll-mt-24">
-      <CardHeader title="CV / resume" description="Unggah CV Anda ke Google Drive, Dropbox, atau layanan sejenis, lalu tempel tautannya di sini." />
+      <CardHeader title="CV / resume" description="Unggah PDF atau tempel tautan CV. Hanya Anda dan perusahaan yang Anda lamar yang dapat membuka CV unggahan." />
       <CardBody>
         {items.length > 0 && (
           <ul className="mb-6 space-y-2">
@@ -331,25 +330,65 @@ function ResumeSection({ items }: { items: SeekerProfile['resumes'] }) {
                 <FileText className="size-5 shrink-0 text-pine-600" aria-hidden />
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 truncate text-sm font-semibold">{r.title}{r.isPrimary && <Badge tone="sand"><Star className="size-3" aria-hidden />Utama</Badge>}</p>
-                  <p className="truncate text-xs text-muted" title={r.fileUrl}>{r.fileUrl}</p>
+                  <p className="truncate text-xs text-muted" title={r.fileName ?? r.fileUrl}>{r.fileName ? `${r.fileName}${r.fileSize ? ` · ${formatBytes(r.fileSize)}` : ''}` : r.fileUrl}</p>
                 </div>
-                <a href={r.fileUrl} target="_blank" rel="noopener noreferrer" className="rounded-full p-2.5 text-muted hover:bg-pine-50 hover:text-pine-900" aria-label={`Buka ${r.title}`}><ExternalLink className="size-4" aria-hidden /></a>
+                <ResumeLink resume={r} className="rounded-full p-2.5 text-muted hover:bg-pine-50 hover:text-pine-900" label={`Buka ${r.title}`}><ExternalLink className="size-4" aria-hidden /></ResumeLink>
                 <button type="button" onClick={() => setDeleting({ id: r.id, title: r.title })} className="rounded-full p-2.5 text-muted hover:bg-rose-50 hover:text-rose-600" aria-label={`Hapus ${r.title}`}><Trash2 className="size-4" aria-hidden /></button>
               </li>
             ))}
           </ul>
         )}
-        <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2" noValidate>
-          <Field label="Judul CV" error={errors.title?.message} required>{(a) => <Input {...a} placeholder="mis. CV 2026" {...register('title')} />}</Field>
-          <Field label="Tautan CV" error={errors.fileUrl?.message} required>{(a) => <Input {...a} type="url" placeholder="https://…" {...register('fileUrl')} />}</Field>
-          <label className="flex items-center gap-2.5 text-sm sm:col-span-2">
-            <input type="checkbox" className="size-4 rounded accent-pine-700" {...register('isPrimary')} />
-            Jadikan CV utama (dipilih otomatis saat melamar)
-          </label>
-          <div className="sm:col-span-2"><Button type="submit" variant="secondary" loading={add.isPending} icon={<Plus className="size-4" aria-hidden />}>Tambah CV</Button></div>
-        </form>
+        {/* key berubah setelah sukses: form dibuat ulang dalam keadaan kosong, termasuk input berkas. */}
+        <ResumeForm key={form.id} initialSource={form.source} isFirst={items.length === 0} onAdded={(source) => setForm((f) => ({ id: f.id + 1, source }))} />
       </CardBody>
       <ConfirmDialog open={Boolean(deleting)} danger title="Hapus CV?" description={`"${deleting?.title}" akan dihapus dari profil Anda.`} confirmLabel="Hapus" loading={remove.isPending} onConfirm={confirmDelete} onClose={() => setDeleting(null)} />
     </Card>
+  );
+}
+
+function ResumeForm({ initialSource, isFirst, onAdded }: { initialSource: ResumeValues['source']; isFirst: boolean; onAdded: (source: ResumeValues['source']) => void }) {
+  const add = useAddResume();
+  const upload = useUploadResume();
+  const toast = useToast();
+  const { register, handleSubmit, watch, setValue, clearErrors, formState: { errors } } = useForm<ResumeValues>({
+    resolver: zodResolver(resumeSchema),
+    defaultValues: { source: initialSource, title: '', fileUrl: '', file: undefined, isPrimary: isFirst },
+  });
+  const source = watch('source');
+
+  const onSubmit = handleSubmit(async (v) => {
+    try {
+      const common = { title: v.title, isPrimary: v.isPrimary };
+      if (v.source === 'file') await upload.mutateAsync({ ...common, file: v.file![0] });
+      else await add.mutateAsync({ ...common, fileUrl: v.fileUrl });
+      toast.success('CV ditambahkan');
+      onAdded(v.source);
+    } catch (err) {
+      toast.error('Gagal menambah CV', toApiError(err).message);
+    }
+  });
+
+  return (
+    <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2" noValidate>
+      <div role="group" aria-label="Sumber CV" className="flex gap-1 justify-self-start rounded-full bg-stone-100 p-1 sm:col-span-2">
+        {([['file', 'Unggah PDF'], ['link', 'Tautan']] as const).map(([value, text]) => (
+          <button key={value} type="button" aria-pressed={source === value} onClick={() => { setValue('source', value); clearErrors(); }}
+            className={cn('rounded-full px-4 py-2 text-sm font-medium transition', source === value ? 'bg-white text-pine-900 shadow-soft' : 'text-muted hover:text-ink')}>{text}</button>
+        ))}
+      </div>
+      <Field label="Judul CV" error={errors.title?.message} required>{(a) => <Input {...a} placeholder="mis. CV 2026" {...register('title')} />}</Field>
+      {source === 'file' ? (
+        <Field key="file" label="Berkas PDF" error={errors.file?.message} hint="PDF, maksimal 5 MB" required>
+          {(a) => <Input {...a} type="file" accept="application/pdf,.pdf" className="py-1.5 pl-1.5 text-muted file:mr-3 file:h-full file:cursor-pointer file:rounded-xl file:border-0 file:bg-pine-50 file:px-3 file:text-sm file:font-medium file:text-pine-900" {...register('file')} />}
+        </Field>
+      ) : (
+        <Field key="link" label="Tautan CV" error={errors.fileUrl?.message} required>{(a) => <Input {...a} type="url" placeholder="https://…" {...register('fileUrl')} />}</Field>
+      )}
+      <label className="flex items-center gap-2.5 text-sm sm:col-span-2">
+        <input type="checkbox" className="size-4 rounded accent-pine-700" {...register('isPrimary')} />
+        Jadikan CV utama (dipilih otomatis saat melamar)
+      </label>
+      <div className="sm:col-span-2"><Button type="submit" variant="secondary" loading={add.isPending || upload.isPending} icon={source === 'file' ? <Upload className="size-4" aria-hidden /> : <Plus className="size-4" aria-hidden />}>{source === 'file' ? 'Unggah CV' : 'Tambah CV'}</Button></div>
+    </form>
   );
 }

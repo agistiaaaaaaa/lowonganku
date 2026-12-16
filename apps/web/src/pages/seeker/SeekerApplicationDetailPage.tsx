@@ -1,6 +1,7 @@
 import { useParams } from 'react-router';
 import { Banknote, Briefcase, Building2, ExternalLink, FileText, MapPin } from 'lucide-react';
 import { useApplicationComposite } from '../../features/applications/queries';
+import { ResumeLink } from '../../features/seeker/ResumeLink';
 import { PageHeader } from '../../components/common/PageHeader';
 import { StatusTimeline } from '../../components/common/StatusTimeline';
 import { Card, CardBody, CardHeader } from '../../components/ui/Card';
@@ -72,9 +73,9 @@ export function SeekerApplicationDetailPage() {
               <div>
                 <p className="text-sm font-medium">CV</p>
                 {seeker.resume ? (
-                  <a href={seeker.resume.fileUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-2 rounded-xl border border-line px-4 py-2.5 text-sm font-medium transition hover:border-pine-300">
+                  <ResumeLink resume={seeker.resume} className="mt-2 inline-flex items-center gap-2 rounded-xl border border-line px-4 py-2.5 text-sm font-medium transition hover:border-pine-300">
                     <FileText className="size-4 text-pine-600" aria-hidden />{seeker.resume.title}<ExternalLink className="size-3.5 text-muted" aria-hidden />
-                  </a>
+                  </ResumeLink>
                 ) : <p className="mt-1 text-sm text-muted">Tidak ada CV yang dilampirkan.</p>}
               </div>
               <div>

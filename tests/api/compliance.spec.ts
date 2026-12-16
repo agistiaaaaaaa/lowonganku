@@ -75,7 +75,7 @@ describe('R1: Tepat 3 microservice + 1 API Gateway', () => {
 // =====================================================================================
 describe('R3: Database terpisah untuk setiap microservice', () => {
   const dbs = [
-    { c: 'lowonganku-mysql-pencari-1', u: 'pencari_user', p: ENV.PENCARI_DB_PASSWORD, db: 'db_pencari', tables: ['educations', 'resumes', 'seeker_profiles', 'skills', 'users'] },
+    { c: 'lowonganku-mysql-pencari-1', u: 'pencari_user', p: ENV.PENCARI_DB_PASSWORD, db: 'db_pencari', tables: ['educations', 'resume_files', 'resumes', 'seeker_profiles', 'skills', 'users'] },
     { c: 'lowonganku-mysql-lowongan-1', u: 'lowongan_user', p: ENV.LOWONGAN_DB_PASSWORD, db: 'db_lowongan', tables: ['companies', 'employer_users', 'job_categories', 'job_requirements', 'job_vacancies'] },
     { c: 'lowonganku-mysql-lamaran-1', u: 'lamaran_user', p: ENV.LAMARAN_DB_PASSWORD, db: 'db_lamaran', tables: ['application_histories', 'applications'] },
   ];

@@ -85,6 +85,8 @@ npm run qa:chrome -w web                                    # QA end-to-end di C
 | GET/PUT | `/api/v1/pencari/profil` | PENCARI |
 | GET/POST, PUT/DELETE `/:id` | `/api/v1/pencari/pendidikan` | PENCARI |
 | GET/POST, DELETE `/:id` | `/api/v1/pencari/keahlian`, `/api/v1/pencari/resume` | PENCARI |
+| POST | `/api/v1/pencari/resume/upload` (multipart: `file` PDF maks. 5 MB, `title`, `isPrimary`) | PENCARI |
+| GET | `/api/v1/pencari/resume/:id/file` | Pemilik CV / perusahaan yang dilamar |
 | GET | `/api/v1/pencari/:id` | PERUSAHAAN (hanya pelamar ke lowongannya) |
 | GET/PUT | `/api/v1/perusahaan/profil` | PERUSAHAAN |
 | GET | `/api/v1/kategori` | Publik |

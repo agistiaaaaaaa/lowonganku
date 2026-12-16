@@ -1,9 +1,12 @@
 import {
   BadRequestException, Body, Controller, Delete, ForbiddenException, Get, HttpCode, NotFoundException, Param, ParseUUIDPipe, Post, Put,
 } from '@nestjs/common';
-import { AllowRoles, Identity, InternalIdentity, Role, SERVICE_ROLE } from '@lowonganku/common';
+import { AllowRoles, Identity, InternalIdentity, MAX_RESUME_BYTES, ResumeFilePayload, Role, SERVICE_ROLE } from '@lowonganku/common';
+import { randomUUID } from 'crypto';
 import { PrismaService } from './prisma.service';
-import { EducationDto, ResumeDto, SkillDto, UpdateProfileDto } from './dto';
+import { EducationDto, ResumeDto, SkillDto, UpdateProfileDto, UploadResumeDto } from './dto';
+
+const MAX_UPLOADED_RESUMES = 5;
 
 const PROFILE_INCLUDE = {
   user: { select: { email: true } },
@@ -137,6 +140,40 @@ export class PencariController {
       if (dto.isPrimary) await tx.resume.updateMany({ where: { profileId: p.id }, data: { isPrimary: false } });
       return tx.resume.create({ data: { ...dto, profileId: p.id } });
     });
+  }
+
+  @Post('me/resume/upload')
+  @AllowRoles(Role.PENCARI)
+  async uploadResume(@Identity() id: InternalIdentity, @Body() dto: UploadResumeDto) {
+    const data = Buffer.from(dto.data, 'base64');
+    if (data.length > MAX_RESUME_BYTES) throw new BadRequestException('Ukuran CV maksimal 5 MB');
+    // Jenis berkas ditentukan dari isinya; nama dan Content-Type dari client bisa dipalsukan.
+    if (data.subarray(0, 5).toString('latin1') !== '%PDF-') throw new BadRequestException('CV harus berupa berkas PDF');
+    const p = await this.profileOf(id.sub);
+    const uploaded = await this.prisma.resume.count({ where: { profileId: p.id, fileName: { not: null } } });
+    if (uploaded >= MAX_UPLOADED_RESUMES) {
+      throw new BadRequestException(`Maksimal ${MAX_UPLOADED_RESUMES} CV unggahan. Hapus salah satu terlebih dahulu.`);
+    }
+    const resumeId = randomUUID();
+    return this.prisma.$transaction(async (tx) => {
+      if (dto.isPrimary) await tx.resume.updateMany({ where: { profileId: p.id }, data: { isPrimary: false } });
+      return tx.resume.create({
+        data: {
+          id: resumeId, profileId: p.id, title: dto.title, isPrimary: dto.isPrimary,
+          fileUrl: `/api/v1/pencari/resume/${resumeId}/file`, // path di Gateway, wajib login
+          fileName: dto.fileName, fileSize: data.length, file: { create: { data } },
+        },
+      });
+    });
+  }
+
+  /** Isi PDF untuk Gateway. Gateway memeriksa apakah peminta adalah pemilik atau perusahaan yang dilamar. */
+  @Get('resume/:resumeId/file')
+  @AllowRoles(SERVICE_ROLE)
+  async resumeFile(@Param('resumeId', ParseUUIDPipe) resumeId: string): Promise<ResumeFilePayload> {
+    const r = await this.prisma.resume.findUnique({ where: { id: resumeId }, include: { file: true, profile: { select: { userId: true } } } });
+    if (!r?.file) throw new NotFoundException('Berkas CV tidak ditemukan');
+    return { ownerId: r.profile.userId, fileName: r.fileName ?? 'cv.pdf', data: Buffer.from(r.file.data).toString('base64') };
   }
 
   @Delete('me/resume/:resumeId')
