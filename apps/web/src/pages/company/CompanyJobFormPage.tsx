@@ -14,7 +14,7 @@ import { EmptyState, ErrorState } from '../../components/ui/States';
 import { useToast } from '../../components/ui/Toast';
 import { toApiError } from '../../services/api-client';
 import type { EmploymentType, RequirementType, Vacancy } from '../../types/api';
-import { EMPLOYMENT_LABEL, REQUIREMENT_LABEL, VACANCY_STATUS_LABEL } from '../../utils/format';
+import { EMPLOYMENT_LABEL, REQUIREMENT_LABEL, VACANCY_STATUS_LABEL, todayYmd } from '../../utils/format';
 
 const money = z.preprocess((v) => (v === '' || v === undefined || v === null ? undefined : Number(v)),
   z.number({ invalid_type_error: 'Harus berupa angka' }).int('Harus bilangan bulat').min(0, 'Tidak boleh negatif').optional());
@@ -58,6 +58,9 @@ export function CompanyJobFormPage() {
 
 function JobForm({ job }: { job?: Vacancy }) {
   const categories = useCategories();
+  // Kategori tersimpan harus ada sebagai opsi sejak render pertama; jika daftar baru tiba belakangan,
+  // <select> sudah terlanjur menampilkan "Pilih kategori".
+  const categoryOptions = categories.data ?? (job?.category ? [job.category] : []);
   const save = useSaveJob(job?.id);
   const toast = useToast();
   const navigate = useNavigate();
@@ -79,8 +82,10 @@ function JobForm({ job }: { job?: Vacancy }) {
     try {
       const saved = await save.mutateAsync({
         ...v,
-        categoryId: v.categoryId || undefined,
-        deadline: v.deadline || undefined,
+        categoryId: v.categoryId || null,
+        deadline: v.deadline || null,
+        salaryMin: v.salaryMin ?? null,
+        salaryMax: v.salaryMax ?? null,
       });
       toast.success(job ? 'Lowongan diperbarui' : 'Lowongan dipasang', saved.status === 'OPEN' ? 'Lowongan sudah tampil untuk pencari kerja.' : `Status: ${VACANCY_STATUS_LABEL[saved.status]}.`);
       navigate('/perusahaan/lowongan');
@@ -106,7 +111,7 @@ function JobForm({ job }: { job?: Vacancy }) {
               <Field label="Kategori" error={errors.categoryId?.message} className="sm:col-span-2">{(a) => (
                 <Select {...a} disabled={categories.isLoading} {...register('categoryId')}>
                   <option value="">{categories.isLoading ? 'Memuat kategori…' : 'Pilih kategori'}</option>
-                  {categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  {categoryOptions.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </Select>
               )}</Field>
               <Field label="Deskripsi pekerjaan" error={errors.description?.message} required className="sm:col-span-2">
@@ -140,7 +145,7 @@ function JobForm({ job }: { job?: Vacancy }) {
               <Field label="Status" error={errors.status?.message} hint="Hanya lowongan berstatus Dibuka yang tampil untuk publik.">{(a) => (
                 <Select {...a} {...register('status')}>{(['OPEN', 'DRAFT', 'CLOSED'] as const).map((s) => <option key={s} value={s}>{VACANCY_STATUS_LABEL[s]}</option>)}</Select>
               )}</Field>
-              <Field label="Batas lamaran" error={errors.deadline?.message}>{(a) => <Input {...a} type="date" {...register('deadline')} />}</Field>
+              <Field label="Batas lamaran" error={errors.deadline?.message}>{(a) => <Input {...a} type="date" min={todayYmd()} {...register('deadline')} />}</Field>
             </CardBody>
           </Card>
           <Card>

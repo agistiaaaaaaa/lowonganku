@@ -6,6 +6,8 @@ import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { JwtAuthGuard } from './auth/jwt-auth.guard';
 import { RolesGuard } from './auth/roles.guard';
 import { AuthService } from './auth/auth.service';
+import { LoginLimiter } from './auth/login-limiter';
+import { rootFieldLimit } from './graphql/root-field-limit';
 import { ServicesClient } from './services.client';
 import { AuthController } from './rest/auth.controller';
 import { PencariController } from './rest/pencari.controller';
@@ -34,6 +36,7 @@ if (!jwtSecret || jwtSecret.length < 32) {
       sortSchema: true,
       introspection: true,
       playground: false,
+      validationRules: [rootFieldLimit],
       context: ({ req }: { req: unknown }) => ({ req }),
       formatError: (err) => ({
         message: err.message,
@@ -52,6 +55,7 @@ if (!jwtSecret || jwtSecret.length < 32) {
   providers: [
     ServicesClient,
     AuthService,
+    LoginLimiter,
     LowonganResolver, PencariResolver, LamaranResolver,
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },

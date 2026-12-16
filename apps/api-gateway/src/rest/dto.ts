@@ -1,9 +1,16 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize, IsArray, IsBoolean, IsDateString, IsEmail, IsEnum, IsInt, IsNumber, IsOptional, IsString, IsUUID, IsUrl,
-  Max, MaxLength, Min, MinLength, ValidateNested,
+  Max, MaxLength, Min, MinLength, ValidateIf, ValidateNested,
 } from 'class-validator';
 import { ApplicationStatus } from '@lowonganku/common';
+
+/** Buang spasi di awal/akhir SEBELUM validasi, agar "   " tidak lolos MinLength. */
+const Trim = () => Transform(({ value }) => (typeof value === 'string' ? value.trim() : value));
+/** Boleh tidak dikirim, tetapi tidak boleh null (kolom wajib di database). Field lain memakai IsOptional: null = kosongkan. */
+const OptionalNotNull = () => ValidateIf((_, value) => value !== undefined);
+/** Batas kolom INT MySQL. */
+const MAX_SALARY = 2_000_000_000;
 
 // ---------- Auth ----------
 export class LoginDto {
@@ -13,17 +20,17 @@ export class LoginDto {
 export class RegisterPencariDto {
   @IsEmail() email: string;
   @IsString() @MinLength(8, { message: 'password minimal 8 karakter' }) @MaxLength(72) password: string;
-  @IsString() @MinLength(2) @MaxLength(150) fullName: string;
+  @Trim() @IsString() @MinLength(2) @MaxLength(150) fullName: string;
 }
 export class RegisterPerusahaanDto extends RegisterPencariDto {
-  @IsString() @MinLength(2) @MaxLength(150) companyName: string;
+  @Trim() @IsString() @MinLength(2) @MaxLength(150) companyName: string;
   @IsOptional() @IsString() @MaxLength(100) industry?: string;
   @IsOptional() @IsString() @MaxLength(100) city?: string;
 }
 
 // ---------- Pencari ----------
 export class UpdateProfilDto {
-  @IsOptional() @IsString() @MinLength(2) @MaxLength(150) fullName?: string;
+  @OptionalNotNull() @Trim() @IsString() @MinLength(2) @MaxLength(150) fullName?: string;
   @IsOptional() @IsString() @MaxLength(30) phone?: string;
   @IsOptional() @IsString() @MaxLength(100) city?: string;
   @IsOptional() @IsString() @MaxLength(255) address?: string;
@@ -31,7 +38,7 @@ export class UpdateProfilDto {
   @IsOptional() @IsString() @MaxLength(2000) summary?: string;
 }
 export class PendidikanDto {
-  @IsString() @MaxLength(150) institution: string;
+  @Trim() @IsString() @MinLength(2) @MaxLength(150) institution: string;
   @IsEnum(['SMA', 'SMK', 'D3', 'D4', 'S1', 'S2', 'S3']) level: string;
   @IsOptional() @IsString() @MaxLength(150) major?: string;
   @Type(() => Number) @IsInt() @Min(1950) @Max(2100) startYear: number;
@@ -39,18 +46,18 @@ export class PendidikanDto {
   @IsOptional() @Type(() => Number) @IsNumber() @Min(0) @Max(4) gpa?: number;
 }
 export class KeahlianDto {
-  @IsString() @MinLength(1) @MaxLength(100) name: string;
-  @IsOptional() @IsEnum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'EXPERT']) level?: string;
+  @Trim() @IsString() @MinLength(1) @MaxLength(100) name: string;
+  @OptionalNotNull() @IsEnum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'EXPERT']) level?: string;
 }
 export class ResumeDto {
-  @IsString() @MaxLength(150) title: string;
-  @IsUrl({ require_tld: false }) @MaxLength(500) fileUrl: string;
-  @IsOptional() @IsBoolean() isPrimary?: boolean;
+  @Trim() @IsString() @MinLength(2) @MaxLength(150) title: string;
+  @IsUrl({ require_tld: false, require_protocol: true, protocols: ['http', 'https'] }) @MaxLength(500) fileUrl: string;
+  @OptionalNotNull() @IsBoolean() isPrimary?: boolean;
 }
 
 // ---------- Perusahaan & Lowongan ----------
 export class UpdatePerusahaanDto {
-  @IsOptional() @IsString() @MinLength(2) @MaxLength(150) name?: string;
+  @OptionalNotNull() @Trim() @IsString() @MinLength(2) @MaxLength(150) name?: string;
   @IsOptional() @IsString() @MaxLength(100) industry?: string;
   @IsOptional() @IsString() @MaxLength(5000) description?: string;
   @IsOptional() @IsString() @MaxLength(100) city?: string;
@@ -59,33 +66,33 @@ export class UpdatePerusahaanDto {
 }
 const EMPLOYMENT = ['FULL_TIME', 'PART_TIME', 'CONTRACT', 'INTERNSHIP', 'FREELANCE'];
 export class PersyaratanDto {
-  @IsOptional() @IsEnum(['SKILL', 'EDUCATION', 'EXPERIENCE', 'OTHER']) type?: string;
-  @IsString() @MinLength(2) @MaxLength(500) description: string;
+  @OptionalNotNull() @IsEnum(['SKILL', 'EDUCATION', 'EXPERIENCE', 'OTHER']) type?: string;
+  @Trim() @IsString() @MinLength(2) @MaxLength(500) description: string;
 }
 export class CreateLowonganDto {
-  @IsString() @MinLength(3) @MaxLength(150) title: string;
-  @IsString() @MinLength(10) @MaxLength(10000) description: string;
-  @IsString() @MaxLength(150) location: string;
+  @Trim() @IsString() @MinLength(3) @MaxLength(150) title: string;
+  @Trim() @IsString() @MinLength(10) @MaxLength(10000) description: string;
+  @Trim() @IsString() @MinLength(2) @MaxLength(150) location: string;
   @IsEnum(EMPLOYMENT) employmentType: string;
   @IsOptional() @IsUUID() categoryId?: string;
-  @IsOptional() @Type(() => Number) @IsInt() @Min(0) salaryMin?: number;
-  @IsOptional() @Type(() => Number) @IsInt() @Min(0) salaryMax?: number;
-  @IsOptional() @IsEnum(['DRAFT', 'OPEN', 'CLOSED']) status?: string;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(MAX_SALARY) salaryMin?: number;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(MAX_SALARY) salaryMax?: number;
+  @OptionalNotNull() @IsEnum(['DRAFT', 'OPEN', 'CLOSED']) status?: string;
   @IsOptional() @IsDateString() deadline?: string;
-  @IsOptional() @IsArray() @ArrayMaxSize(30) @ValidateNested({ each: true }) @Type(() => PersyaratanDto)
+  @OptionalNotNull() @IsArray() @ArrayMaxSize(30) @ValidateNested({ each: true }) @Type(() => PersyaratanDto)
   requirements?: PersyaratanDto[];
 }
 export class UpdateLowonganDto {
-  @IsOptional() @IsString() @MinLength(3) @MaxLength(150) title?: string;
-  @IsOptional() @IsString() @MinLength(10) @MaxLength(10000) description?: string;
-  @IsOptional() @IsString() @MaxLength(150) location?: string;
-  @IsOptional() @IsEnum(EMPLOYMENT) employmentType?: string;
+  @OptionalNotNull() @Trim() @IsString() @MinLength(3) @MaxLength(150) title?: string;
+  @OptionalNotNull() @Trim() @IsString() @MinLength(10) @MaxLength(10000) description?: string;
+  @OptionalNotNull() @Trim() @IsString() @MinLength(2) @MaxLength(150) location?: string;
+  @OptionalNotNull() @IsEnum(EMPLOYMENT) employmentType?: string;
   @IsOptional() @IsUUID() categoryId?: string;
-  @IsOptional() @Type(() => Number) @IsInt() @Min(0) salaryMin?: number;
-  @IsOptional() @Type(() => Number) @IsInt() @Min(0) salaryMax?: number;
-  @IsOptional() @IsEnum(['DRAFT', 'OPEN', 'CLOSED']) status?: string;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(MAX_SALARY) salaryMin?: number;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(MAX_SALARY) salaryMax?: number;
+  @OptionalNotNull() @IsEnum(['DRAFT', 'OPEN', 'CLOSED']) status?: string;
   @IsOptional() @IsDateString() deadline?: string;
-  @IsOptional() @IsArray() @ArrayMaxSize(30) @ValidateNested({ each: true }) @Type(() => PersyaratanDto)
+  @OptionalNotNull() @IsArray() @ArrayMaxSize(30) @ValidateNested({ each: true }) @Type(() => PersyaratanDto)
   requirements?: PersyaratanDto[];
 }
 export class LowonganQuery {
@@ -110,7 +117,7 @@ export class UpdateStatusDto {
 }
 export class LamaranQuery {
   @IsOptional() @IsUUID() vacancyId?: string;
-  @IsOptional() @IsEnum(ApplicationStatus) status?: ApplicationStatus;
+  @OptionalNotNull() @IsEnum(ApplicationStatus) status?: ApplicationStatus;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) page?: number;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100) limit?: number;
 }

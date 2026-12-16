@@ -1,4 +1,5 @@
 export * from './enums';
+export * from './deadline';
 export * from './internal-token';
 export * from './internal-auth.guard';
 export * from './http-client';

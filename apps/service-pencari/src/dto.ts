@@ -20,7 +20,7 @@ export class UpdateProfileDto {
   @IsOptional() @IsString() @MaxLength(30) phone?: string;
   @IsOptional() @IsString() @MaxLength(100) city?: string;
   @IsOptional() @IsString() @MaxLength(255) address?: string;
-  @IsOptional() @IsDateString() birthDate?: string;
+  @IsOptional() @IsDateString() birthDate?: string | null;
   @IsOptional() @IsString() @MaxLength(2000) summary?: string;
 }
 
@@ -30,10 +30,10 @@ export enum SkillLevelDto { BEGINNER = 'BEGINNER', INTERMEDIATE = 'INTERMEDIATE'
 export class EducationDto {
   @IsString() @MaxLength(150) institution: string;
   @IsEnum(EducationLevelDto) level: EducationLevelDto;
-  @IsOptional() @IsString() @MaxLength(150) major?: string;
+  @IsOptional() @IsString() @MaxLength(150) major?: string | null;
   @Type(() => Number) @IsInt() @Min(1950) @Max(2100) startYear: number;
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1950) @Max(2100) endYear?: number;
-  @IsOptional() @Type(() => Number) @IsNumber() @Min(0) @Max(4) gpa?: number;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1950) @Max(2100) endYear?: number | null;
+  @IsOptional() @Type(() => Number) @IsNumber() @Min(0) @Max(4) gpa?: number | null;
 }
 
 export class SkillDto {

@@ -6,16 +6,18 @@ export interface VacancyInput {
   description: string;
   location: string;
   employmentType: EmploymentType;
-  categoryId?: string;
-  salaryMin?: number;
-  salaryMax?: number;
+  /** null = kosongkan nilai yang tersimpan. */
+  categoryId?: string | null;
+  salaryMin?: number | null;
+  salaryMax?: number | null;
   status?: VacancyStatus;
-  deadline?: string;
+  deadline?: string | null;
   requirements?: { type?: RequirementType; description: string }[];
 }
 
+/** Buang field kosong. null dipertahankan karena berarti "hapus nilainya" saat update. */
 function clean<T extends object>(q: T): Partial<T> {
-  return Object.fromEntries(Object.entries(q).filter(([, v]) => v !== undefined && v !== null && v !== '')) as Partial<T>;
+  return Object.fromEntries(Object.entries(q).filter(([, v]) => v !== undefined && v !== '')) as Partial<T>;
 }
 
 export const jobsApi = {

@@ -72,6 +72,16 @@ export function formatDateTime(iso: string | null | undefined) {
   return formatDate(iso, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
+/** Tanggal hari ini (YYYY-MM-DD) di zona waktu NTB, sama dengan acuan batas lamaran di backend. */
+export function todayYmd(now = new Date()): string {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Makassar', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+}
+
+/** Lamaran masih diterima pada tanggal batas; lewat mulai keesokan harinya. */
+export function isDeadlinePassed(deadline: string | null | undefined, now = new Date()): boolean {
+  return Boolean(deadline) && deadline!.slice(0, 10) < todayYmd(now);
+}
+
 export function timeAgo(iso: string, now = Date.now()): string {
   const diff = Math.max(0, now - new Date(iso).getTime());
   const m = Math.floor(diff / 60000);

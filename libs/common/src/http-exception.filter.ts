@@ -22,6 +22,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
     if (code === 'P2002') {
       return res.status(409).json({ statusCode: 409, message: 'Data sudah ada (duplikat)', path: req.url });
     }
+    // P2003 = foreign key tidak ada (mis. categoryId yang tidak terdaftar)
+    if (code === 'P2003') {
+      return res.status(400).json({ statusCode: 400, message: 'Data referensi tidak ditemukan', path: req.url });
+    }
     this.logger.error((exception as Error)?.stack ?? String(exception));
     return res.status(500).json({ statusCode: 500, message: 'Internal server error', path: req.url });
   }

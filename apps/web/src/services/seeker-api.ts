@@ -6,16 +6,16 @@ export interface ProfileInput {
   phone?: string;
   city?: string;
   address?: string;
-  birthDate?: string;
+  birthDate?: string | null;
   summary?: string;
 }
 export interface EducationInput {
   institution: string;
   level: EducationLevel;
-  major?: string;
+  major?: string | null;
   startYear: number;
-  endYear?: number;
-  gpa?: number;
+  endYear?: number | null;
+  gpa?: number | null;
 }
 export interface SkillInput { name: string; level?: SkillLevel }
 export interface ResumeInput { title: string; fileUrl: string; isPrimary?: boolean }

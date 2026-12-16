@@ -1,5 +1,5 @@
 import {
-  Body, Controller, Delete, ForbiddenException, Get, HttpCode, NotFoundException, Param, ParseUUIDPipe, Post, Put,
+  BadRequestException, Body, Controller, Delete, ForbiddenException, Get, HttpCode, NotFoundException, Param, ParseUUIDPipe, Post, Put,
 } from '@nestjs/common';
 import { AllowRoles, Identity, InternalIdentity, Role, SERVICE_ROLE } from '@lowonganku/common';
 import { PrismaService } from './prisma.service';
@@ -31,6 +31,10 @@ function toPublic(p: any) {
   };
 }
 
+function assertYears(dto: EducationDto) {
+  if (dto.endYear != null && dto.endYear < dto.startYear) throw new BadRequestException('Tahun selesai tidak boleh sebelum tahun mulai');
+}
+
 @Controller('pencari')
 export class PencariController {
   constructor(private readonly prisma: PrismaService) {}
@@ -56,7 +60,7 @@ export class PencariController {
     await this.profileOf(id.sub);
     const p = await this.prisma.seekerProfile.update({
       where: { userId: id.sub },
-      data: { ...dto, birthDate: dto.birthDate ? new Date(dto.birthDate) : undefined },
+      data: { ...dto, birthDate: dto.birthDate === undefined ? undefined : dto.birthDate ? new Date(dto.birthDate) : null },
       include: PROFILE_INCLUDE,
     });
     return toPublic(p);
@@ -73,6 +77,7 @@ export class PencariController {
   @Post('me/pendidikan')
   @AllowRoles(Role.PENCARI)
   async addEdu(@Identity() id: InternalIdentity, @Body() dto: EducationDto) {
+    assertYears(dto);
     const p = await this.profileOf(id.sub);
     return this.prisma.education.create({ data: { ...dto, profileId: p.id } });
   }
@@ -80,6 +85,7 @@ export class PencariController {
   @Put('me/pendidikan/:eduId')
   @AllowRoles(Role.PENCARI)
   async updateEdu(@Identity() id: InternalIdentity, @Param('eduId', ParseUUIDPipe) eduId: string, @Body() dto: EducationDto) {
+    assertYears(dto);
     await this.ownedOrThrow('education', eduId, id.sub);
     return this.prisma.education.update({ where: { id: eduId }, data: dto });
   }

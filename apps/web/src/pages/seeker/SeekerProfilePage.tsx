@@ -88,8 +88,7 @@ function PersonalSection({ profile }: { profile: SeekerProfile }) {
 
   const onSubmit = handleSubmit(async ({ birthDate, ...rest }) => {
     try {
-      // birthDate hanya dikirim jika diisi (backend memvalidasi format tanggal ISO).
-      await update.mutateAsync({ ...rest, ...(birthDate ? { birthDate } : {}) });
+      await update.mutateAsync({ ...rest, birthDate: birthDate || null });
       toast.success('Profil disimpan');
     } catch (err) {
       toast.error('Gagal menyimpan profil', toApiError(err).message);
@@ -191,9 +190,9 @@ function EducationModal({ education, onClose }: { education: Education | null; o
       : { institution: '', level: 'S1', major: '', startYear: '', endYear: '', gpa: '' },
   });
 
-  const onSubmit = handleSubmit(async ({ major, ...v }) => {
+  const onSubmit = handleSubmit(async (v) => {
     try {
-      await save.mutateAsync({ id: education?.id, input: { ...v, ...(major ? { major } : {}) } });
+      await save.mutateAsync({ id: education?.id, input: { ...v, major: v.major || null, endYear: v.endYear ?? null, gpa: v.gpa ?? null } });
       toast.success(education ? 'Pendidikan diperbarui' : 'Pendidikan ditambahkan');
       onClose();
     } catch (err) {

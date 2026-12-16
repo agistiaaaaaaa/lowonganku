@@ -9,6 +9,7 @@ x-service-env: &service-env
 
 services:
   mysql-pencari:
+    restart: unless-stopped
     image: mysql:8.4
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?wajib}
@@ -24,6 +25,7 @@ services:
       retries: 30
 
   mysql-lowongan:
+    restart: unless-stopped
     image: mysql:8.4
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?wajib}
@@ -39,6 +41,7 @@ services:
       retries: 30
 
   mysql-lamaran:
+    restart: unless-stopped
     image: mysql:8.4
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?wajib}
@@ -54,6 +57,7 @@ services:
       retries: 30
 
   service-pencari:
+    restart: unless-stopped
     build: { context: ., dockerfile: infrastructure/docker/service.Dockerfile, args: { APP: service-pencari } }
     environment:
       <<: *service-env
@@ -63,6 +67,7 @@ services:
     expose: ["3001"]
 
   service-lowongan:
+    restart: unless-stopped
     build: { context: ., dockerfile: infrastructure/docker/service.Dockerfile, args: { APP: service-lowongan } }
     environment:
       <<: *service-env
@@ -73,6 +78,7 @@ services:
     expose: ["3002"]
 
   service-lamaran:
+    restart: unless-stopped
     build: { context: ., dockerfile: infrastructure/docker/service.Dockerfile, args: { APP: service-lamaran } }
     environment:
       <<: *service-env
@@ -85,6 +91,7 @@ services:
     expose: ["3003"]
 
   api-gateway:
+    restart: unless-stopped
     build: { context: ., dockerfile: infrastructure/docker/gateway.Dockerfile }
     environment:
       <<: *service-env
@@ -99,6 +106,7 @@ services:
     ports: ["${GATEWAY_PORT:-3000}:3000"]
 
   web:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: infrastructure/docker/web.Dockerfile

@@ -13,7 +13,7 @@ import { PageLoader } from '../../components/ui/Loading';
 import { EmptyState, ErrorState } from '../../components/ui/States';
 import { toApiError } from '../../services/api-client';
 import type { RequirementType } from '../../types/api';
-import { EMPLOYMENT_LABEL, REQUIREMENT_LABEL, formatDate, formatSalary, timeAgo } from '../../utils/format';
+import { EMPLOYMENT_LABEL, REQUIREMENT_LABEL, formatDate, formatSalary, isDeadlinePassed, timeAgo } from '../../utils/format';
 
 function safeUrl(url: string | null): string | null {
   if (!url) return null;
@@ -43,6 +43,7 @@ export function JobDetail({ id, backTo, backLabel }: { id: string; backTo: strin
   const v = job.data!;
   const salary = formatSalary(v.salaryMin, v.salaryMax);
   const isOwner = user?.role === 'PERUSAHAAN' && user.companyId === v.companyId;
+  const expired = isDeadlinePassed(v.deadline);
   const website = safeUrl(v.company.website);
   const grouped = v.requirements.reduce<Record<string, string[]>>((acc, r) => {
     (acc[r.type] ??= []).push(r.description);
@@ -51,6 +52,7 @@ export function JobDetail({ id, backTo, backLabel }: { id: string; backTo: strin
 
   const applyPanel = () => {
     if (v.status !== 'OPEN') return <p className="text-sm text-muted">Lowongan ini sedang tidak menerima lamaran.</p>;
+    if (expired && !existing.data && !isOwner) return <p className="text-sm text-muted">Batas lamaran sudah lewat pada {formatDate(v.deadline)}. Lowongan ini tidak lagi menerima lamaran.</p>;
     if (status === 'anonymous') {
       return (
         <>
@@ -93,6 +95,7 @@ export function JobDetail({ id, backTo, backLabel }: { id: string; backTo: strin
                   <Badge tone="pine">{EMPLOYMENT_LABEL[v.employmentType]}</Badge>
                   {v.category && <Badge tone="sand">{v.category.name}</Badge>}
                   {v.status !== 'OPEN' && <VacancyStatusBadge status={v.status} />}
+                  {v.status === 'OPEN' && expired && <Badge tone="amber">Lewat batas</Badge>}
                 </div>
               </div>
             </div>

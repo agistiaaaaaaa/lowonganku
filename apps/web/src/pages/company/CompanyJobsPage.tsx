@@ -14,7 +14,7 @@ import { useToast } from '../../components/ui/Toast';
 import { cn } from '../../components/ui/cn';
 import { toApiError } from '../../services/api-client';
 import type { Vacancy, VacancyStatus } from '../../types/api';
-import { EMPLOYMENT_LABEL, VACANCY_STATUS_LABEL, formatDate, formatSalary } from '../../utils/format';
+import { EMPLOYMENT_LABEL, VACANCY_STATUS_LABEL, formatDate, formatSalary, isDeadlinePassed } from '../../utils/format';
 
 export function CompanyJobsPage() {
   const jobs = useMyJobs();
@@ -76,6 +76,7 @@ export function CompanyJobsPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <Link to={`/perusahaan/lowongan/${v.id}/edit`} className="truncate text-lg font-semibold hover:text-pine-700">{v.title}</Link>
                     <VacancyStatusBadge status={v.status} />
+                    {v.status === 'OPEN' && isDeadlinePassed(v.deadline) && <Badge tone="amber">Lewat batas, tidak tampil</Badge>}
                   </div>
                   <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
                     <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" aria-hidden />{v.location}</span>

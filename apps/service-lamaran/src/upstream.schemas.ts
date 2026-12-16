@@ -22,6 +22,7 @@ export const VacancySchema = z.object({
   salaryMin: z.number().nullable(),
   salaryMax: z.number().nullable(),
   companyId: z.string(),
+  deadline: z.string().nullable().optional(),
   deletedAt: z.string().nullable().optional(),
   company: z.object({ id: z.string(), name: z.string(), city: z.string().nullable().optional() }),
   category: z.object({ name: z.string() }).nullable().optional(),

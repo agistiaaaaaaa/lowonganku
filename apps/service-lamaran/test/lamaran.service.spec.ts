@@ -1,5 +1,5 @@
 import { BadRequestException, ForbiddenException, ServiceUnavailableException } from '@nestjs/common';
-import { ApplicationStatus, Role, canTransition } from '@lowonganku/common';
+import { ApplicationStatus, Role, canTransition, isDeadlinePassed } from '@lowonganku/common';
 import { LamaranService } from '../src/lamaran.service';
 
 const seeker = { sub: 'seeker-1', role: Role.PENCARI, caller: 'api-gateway' } as const;
@@ -60,5 +60,42 @@ describe('LamaranService komposisi', () => {
       getVacancy: jest.fn().mockResolvedValue({}),
     };
     await expect(build({ upstream }).svc.composite(company as any, 'app-1')).rejects.toBeInstanceOf(ServiceUnavailableException);
+  });
+});
+
+describe('LamaranService kirim lamaran', () => {
+  const ymd = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
+  function setup(opts: { deadline?: string | null; resumes?: { id: string }[] } = {}) {
+    const upstream = {
+      getVacancy: jest.fn().mockResolvedValue({ id: 'vac-1', status: 'OPEN', companyId: 'company-1', deadline: opts.deadline ?? null }),
+      getSeeker: jest.fn().mockResolvedValue({ id: 'seeker-1', resumes: opts.resumes ?? [] }),
+    };
+    const prisma: any = { application: { findUnique: jest.fn().mockResolvedValue(null), create: jest.fn().mockResolvedValue(app) } };
+    return { svc: new LamaranService(prisma, upstream as any), prisma, upstream };
+  }
+
+  it('lowongan lewat batas ditolak 400', async () => {
+    const { svc, prisma } = setup({ deadline: ymd(-3) });
+    await expect(svc.create(seeker as any, { vacancyId: 'vac-1' })).rejects.toBeInstanceOf(BadRequestException);
+    expect(prisma.application.create).not.toHaveBeenCalled();
+  });
+  it('lowongan sebelum batas diterima', async () => {
+    await expect(setup({ deadline: ymd(3) }).svc.create(seeker as any, { vacancyId: 'vac-1' })).resolves.toBeDefined();
+  });
+  it('CV yang bukan milik pelamar ditolak 400', async () => {
+    const { svc, prisma } = setup({ resumes: [{ id: 'cv-saya' }] });
+    await expect(svc.create(seeker as any, { vacancyId: 'vac-1', resumeId: 'cv-orang-lain' })).rejects.toBeInstanceOf(BadRequestException);
+    expect(prisma.application.create).not.toHaveBeenCalled();
+  });
+  it('CV milik sendiri diterima', async () => {
+    await expect(setup({ resumes: [{ id: 'cv-saya' }] }).svc.create(seeker as any, { vacancyId: 'vac-1', resumeId: 'cv-saya' })).resolves.toBeDefined();
+  });
+});
+
+describe('Batas lamaran memakai hari WITA', () => {
+  it('masih diterima sampai akhir hari batas di NTB (UTC+8)', () => {
+    expect(isDeadlinePassed('2026-12-16T00:00:00.000Z', new Date('2026-12-16T15:59:00Z'))).toBe(false); // 23.59 WITA
+    expect(isDeadlinePassed('2026-12-16T00:00:00.000Z', new Date('2026-12-16T16:01:00Z'))).toBe(true); // 00.01 WITA esoknya
+    expect(isDeadlinePassed(null)).toBe(false);
   });
 });

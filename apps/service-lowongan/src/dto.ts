@@ -55,11 +55,11 @@ export class UpdateVacancyDto {
   @IsOptional() @IsString() @MinLength(10) @MaxLength(10000) description?: string;
   @IsOptional() @IsString() @MaxLength(150) location?: string;
   @IsOptional() @IsEnum(EmploymentTypeDto) employmentType?: EmploymentTypeDto;
-  @IsOptional() @IsUUID() categoryId?: string;
-  @IsOptional() @Type(() => Number) @IsInt() @Min(0) salaryMin?: number;
-  @IsOptional() @Type(() => Number) @IsInt() @Min(0) salaryMax?: number;
+  @IsOptional() @IsUUID() categoryId?: string | null;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) salaryMin?: number | null;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) salaryMax?: number | null;
   @IsOptional() @IsEnum(VacancyStatusDto) status?: VacancyStatusDto;
-  @IsOptional() @IsDateString() deadline?: string;
+  @IsOptional() @IsDateString() deadline?: string | null;
   @IsOptional() @IsArray() @ArrayMaxSize(30) @ValidateNested({ each: true }) @Type(() => RequirementDto)
   requirements?: RequirementDto[];
 }

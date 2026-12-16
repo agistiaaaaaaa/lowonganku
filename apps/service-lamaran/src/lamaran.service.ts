@@ -2,7 +2,7 @@ import {
   BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { ApplicationStatus, InternalIdentity, Role, SERVICE_ROLE, canTransition } from '@lowonganku/common';
+import { ApplicationStatus, InternalIdentity, Role, SERVICE_ROLE, canTransition, isDeadlinePassed } from '@lowonganku/common';
 import { PrismaService } from './prisma.service';
 import { UpstreamClient } from './upstream.client';
 import { CreateApplicationDto, ListApplicationQuery, UpdateStatusDto } from './dto';
@@ -17,10 +17,16 @@ export class LamaranService {
     if (vacancy.deletedAt || vacancy.status !== 'OPEN') {
       throw new BadRequestException('Lowongan sudah ditutup');
     }
+    if (isDeadlinePassed(vacancy.deadline)) throw new BadRequestException('Batas waktu lamaran sudah lewat');
     const exists = await this.prisma.application.findUnique({
       where: { seekerId_vacancyId: { seekerId: id.sub, vacancyId: dto.vacancyId } },
     });
     if (exists) throw new ConflictException('Anda sudah melamar lowongan ini');
+    // CV harus milik pelamar sendiri (data CV ada di service-pencari).
+    if (dto.resumeId) {
+      const seeker = await this.upstream.getSeeker(id.sub);
+      if (!seeker.resumes.some((r) => r.id === dto.resumeId)) throw new BadRequestException('CV tidak ditemukan di profil Anda');
+    }
 
     return this.prisma.application.create({
       data: {
