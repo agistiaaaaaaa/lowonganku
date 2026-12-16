@@ -14,8 +14,13 @@ const PORTRAIT: Record<string, string> = {
 };
 
 /** Bidang baru yang belum punya potret memakai matahari yang sama dengan ikon bidangnya. */
-export function CategoryArt({ slug }: { slug: string }) {
+export function CategoryArt({ slug, small }: { slug: string; small?: boolean }) {
   const Icon = categoryIcon(slug);
+  if (small) {
+    return PORTRAIT[slug]
+      ? <img src={PORTRAIT[slug]} width={720} height={916} alt="" loading="lazy" decoding="async" className="absolute -top-0.5 left-1/2 w-[4.5rem] max-w-none -translate-x-1/2" />
+      : <span className="flex size-full items-center justify-center text-sand-300"><Icon className="size-6" strokeWidth={1.5} aria-hidden /></span>;
+  }
   return PORTRAIT[slug]
     ? <img src={PORTRAIT[slug]} width={720} height={916} alt="" loading="lazy" decoding="async" className="arcade-portrait" />
     : <span className="arcade-sun"><Icon className="size-14" strokeWidth={1.25} aria-hidden /></span>;

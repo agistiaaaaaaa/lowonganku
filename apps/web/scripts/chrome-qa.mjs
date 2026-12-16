@@ -107,10 +107,10 @@ class Tab {
   noOverflow() {
     return this.eval(`(() => {
       const vw = document.documentElement.clientWidth;
-      // .hero-scene: latar dekoratif yang sengaja lebih besar dari bingkainya dan dipotong; lebar halaman tetap dicek.
+      // .hero-scene dan .compare: gambar dekoratif yang sengaja lebih besar dari bingkainya dan dipotong; lebar halaman tetap dicek.
       if (document.documentElement.scrollWidth > vw + 1) return false;
       return [...document.querySelectorAll('body *')]
-        .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('.overflow-x-auto, .hero-scene'); })
+        .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('.overflow-x-auto, .hero-scene, .compare'); })
         .every((e) => e.getBoundingClientRect().right <= vw + 1);
     })()`);
   }

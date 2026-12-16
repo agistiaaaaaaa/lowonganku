@@ -72,8 +72,8 @@ class Tab {
       const label = (e) => (e.getAttribute('aria-label') || e.textContent || e.getAttribute('placeholder') || e.tagName).replace(/\\s+/g, ' ').trim().slice(0, 40);
       // Lebar layar SEBENARNYA: di emulasi mobile innerWidth ikut melebar bila konten meluap, jadi tidak bisa dipakai.
       const vw = document.documentElement.clientWidth;
-      const overflowX = Math.round(Math.max(...[...document.querySelectorAll('body *')].filter(vis).filter((e) => !e.closest('.overflow-x-auto, [data-scroll-x], .hero-scene')).map((e) => e.getBoundingClientRect().right), document.documentElement.scrollWidth, vw) - vw);
-      const wide = overflowX > 1 ? [...document.querySelectorAll('body *')].filter((e) => vis(e) && !e.closest('.overflow-x-auto, [data-scroll-x], .hero-scene') && e.getBoundingClientRect().right > vw + 1 && ![...e.children].some((c) => c.getBoundingClientRect().right > vw + 1)).slice(0, 4).map((e) => e.tagName + '[' + String(e.className).slice(0, 60) + '] ' + (e.textContent || '').trim().slice(0, 25)) : [];
+      const overflowX = Math.round(Math.max(...[...document.querySelectorAll('body *')].filter(vis).filter((e) => !e.closest('.overflow-x-auto, [data-scroll-x], .hero-scene, .compare')).map((e) => e.getBoundingClientRect().right), document.documentElement.scrollWidth, vw) - vw);
+      const wide = overflowX > 1 ? [...document.querySelectorAll('body *')].filter((e) => vis(e) && !e.closest('.overflow-x-auto, [data-scroll-x], .hero-scene, .compare') && e.getBoundingClientRect().right > vw + 1 && ![...e.children].some((c) => c.getBoundingClientRect().right > vw + 1)).slice(0, 4).map((e) => e.tagName + '[' + String(e.className).slice(0, 60) + '] ' + (e.textContent || '').trim().slice(0, 25)) : [];
       const small = ${mobile} ? [...document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, [role=tab]')]
         .filter((e) => vis(e) && !e.closest('[aria-hidden=true]'))
         .filter((e) => { const r = e.getBoundingClientRect(); return r.height < 40 || r.width < 40; })

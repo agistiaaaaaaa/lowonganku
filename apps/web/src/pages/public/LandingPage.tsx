@@ -1,23 +1,16 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { ArrowRight, BadgeCheck, FileCheck2, MapPin, Search, ShieldCheck, Zap } from 'lucide-react';
+import { ArrowRight, BadgeCheck, MapPin, Search, ShieldCheck } from 'lucide-react';
 
 import { CategoryDirectory } from '../../features/jobs/CategoryDirectory';
+import { NearbyJobs } from '../../features/jobs/NearbyJobs';
 import { useLatestJobs } from '../../features/jobs/queries';
 import { HeroScene } from '../../components/common/HeroScene';
+import { OldWayCompare } from '../../components/common/OldWayCompare';
 import { HowItWorks } from '../../components/common/HowItWorks';
-import { JobCard } from '../../components/common/JobCard';
-import { Button, ButtonLink } from '../../components/ui/Button';
-import { ListSkeleton, Skeleton } from '../../components/ui/Loading';
-import { ErrorState } from '../../components/ui/States';
+import { Button } from '../../components/ui/Button';
+import { Skeleton } from '../../components/ui/Loading';
 import { formatSalary } from '../../utils/format';
-
-const REASONS = [
-  { icon: MapPin, title: 'Fokus lokal', text: 'Lowongan dari perusahaan di Lombok dan sekitarnya.' },
-  { icon: Zap, title: 'Isi sekali saja', text: 'Profil tersimpan dan dipakai lagi untuk setiap lamaran.' },
-  { icon: FileCheck2, title: 'Riwayat jelas', text: 'Setiap perubahan status lamaran tercatat dan bisa dilihat kembali.' },
-  { icon: ShieldCheck, title: 'Privasi terjaga', text: 'Profil dan CV hanya terlihat oleh perusahaan yang Anda lamar.' },
-];
 
 export function LandingPage() {
   const navigate = useNavigate();
@@ -33,9 +26,7 @@ export function LandingPage() {
     navigate(`/lowongan${p.size ? `?${p}` : ''}`);
   };
 
-  // Tiga teratas tampil di bar "Baru dibuka"; sisanya di bagian bawah agar tidak berulang.
   const featured = latest.data?.data.slice(0, 3) ?? [];
-  const more = latest.data?.data.slice(3) ?? [];
 
   return (
     <>
@@ -105,42 +96,12 @@ export function LandingPage() {
 
       <CategoryDirectory />
 
-      {/* LOWONGAN LAINNYA */}
-      {(latest.isLoading || latest.error || more.length > 0) && (
-        <section className="border-y border-line bg-sand-100/60 py-20 lg:py-24" aria-labelledby="terbaru-title">
-          <div className="container-page">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 id="terbaru-title" className="text-3xl font-bold leading-tight sm:text-4xl">Lowongan lainnya</h2>
-              <ButtonLink to="/lowongan" variant="outline">Lihat semua <ArrowRight className="size-4" aria-hidden /></ButtonLink>
-            </div>
-            <div className="mt-10">
-              {latest.isLoading ? <ListSkeleton rows={2} />
-                : latest.error ? <ErrorState error={latest.error} onRetry={() => latest.refetch()} />
-                : <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{more.map((j) => <JobCard key={j.id} job={j} to={`/lowongan/${j.id}`} />)}</div>}
-            </div>
-          </div>
-        </section>
-      )}
+      <NearbyJobs />
 
       <HowItWorks />
 
-      {/* ALASAN; ajakan untuk perusahaan menyusul di Footer */}
-      <section className="border-t border-line pb-28 pt-16 lg:pb-36 lg:pt-20" aria-labelledby="alasan-title">
-        <div className="container-page grid gap-10 lg:grid-cols-[18rem_1fr] lg:gap-16">
-          <h2 id="alasan-title" className="text-balance text-3xl font-bold leading-tight sm:text-4xl">Melamar kerja tanpa ribet</h2>
-          <dl className="grid gap-x-12 gap-y-9 sm:grid-cols-2">
-            {REASONS.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="flex gap-4">
-                <Icon className="mt-0.5 size-6 shrink-0 text-sand-500" strokeWidth={1.5} aria-hidden />
-                <div>
-                  <dt className="font-display text-lg font-semibold leading-tight">{title}</dt>
-                  <dd className="mt-2 leading-relaxed text-muted">{text}</dd>
-                </div>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
+      {/* Ajakan untuk perusahaan menyusul di Footer */}
+      <OldWayCompare />
     </>
   );
 }
