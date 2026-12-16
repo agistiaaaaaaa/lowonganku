@@ -13,6 +13,9 @@ export const jobKeys = {
 export const useJobs = (q: VacancyQuery) =>
   useQuery({ queryKey: jobKeys.list(q), queryFn: () => jobsApi.list(q), placeholderData: keepPreviousData });
 
+/** Lowongan terbaru untuk beranda; navbar memakai kueri yang sama untuk jumlah lowongan aktif. */
+export const useLatestJobs = () => useJobs({ page: 1, limit: 9 });
+
 export const useJob = (id: string | undefined) =>
   useQuery({ queryKey: jobKeys.detail(id ?? ''), queryFn: () => jobsApi.detail(id!), enabled: Boolean(id) });
 

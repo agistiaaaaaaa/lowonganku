@@ -5,7 +5,7 @@ import { Logo } from '../common/Logo';
 import { ButtonLink } from '../ui/Button';
 import { cn } from '../ui/cn';
 import { homeFor, useAuth } from '../../features/auth/AuthContext';
-import { useCategories, useJobs } from '../../features/jobs/queries';
+import { useCategories, useLatestJobs } from '../../features/jobs/queries';
 import type { Role } from '../../types/api';
 import { categoryIcon } from '../../features/jobs/category-icon';
 import { CategoryMenu } from './CategoryMenu';
@@ -28,7 +28,7 @@ const audience = 'flex h-full flex-1 items-center justify-center px-4 text-[0.81
 export function Navbar() {
   const { status, user } = useAuth();
   const categories = useCategories();
-  const total = useJobs({ page: 1, limit: 6 }).data?.meta.total;
+  const total = useLatestJobs().data?.meta.total;
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();

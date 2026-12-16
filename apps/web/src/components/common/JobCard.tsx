@@ -1,30 +1,38 @@
 import { Link } from 'react-router';
-import { Banknote, Clock, MapPin } from 'lucide-react';
+import { ArrowUpRight, MapPin } from 'lucide-react';
 import { Avatar } from '../ui/Avatar';
-import { Badge } from '../ui/Badge';
 import type { VacancyV2Item } from '../../types/api';
-import { EMPLOYMENT_LABEL, formatSalary, timeAgo } from '../../utils/format';
+import { EMPLOYMENT_LABEL, deadlineNotice, formatSalary, timeAgo } from '../../utils/format';
 
-/** Kartu lowongan dari kontrak v2 (GET /api/v2/lowongan). */
+/** Kartu lowongan dari kontrak v2 (GET /api/v2/lowongan). Gaji jadi info utama di kaki kartu. */
 export function JobCard({ job, to }: { job: VacancyV2Item; to: string }) {
   const salary = formatSalary(job.salary?.min, job.salary?.max);
+  const closing = deadlineNotice(job.deadline);
   return (
-    <Link to={to} className="group block rounded-card border border-line/80 bg-white p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-pine-200 hover:shadow-lift focus-visible:shadow-ring sm:p-6">
-      <div className="flex items-start gap-4">
-        <Avatar name={job.company.name} size="lg" square />
-        <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 text-sm text-muted">{job.company.name}</p>
-          <h3 className="mt-0.5 text-lg font-semibold leading-snug transition group-hover:text-pine-700">{job.title}</h3>
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted">
-            <span className="inline-flex items-center gap-1.5"><MapPin className="size-4" aria-hidden />{job.location}</span>
-            {salary && <span className="inline-flex items-center gap-1.5"><Banknote className="size-4" aria-hidden />{salary}</span>}
-            <span className="inline-flex items-center gap-1.5"><Clock className="size-4" aria-hidden />{timeAgo(job.createdAt)}</span>
+    <Link to={to} className="group flex h-full flex-col rounded-3xl border border-line bg-white transition duration-300 hover:-translate-y-1 hover:border-sand-300 hover:shadow-lift focus-visible:shadow-ring">
+      <div className="flex flex-1 flex-col p-6">
+        <div className="flex items-center gap-3">
+          <Avatar name={job.company.name} size="md" square />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-ink">{job.company.name}</p>
+            <p className="text-sm text-muted">{timeAgo(job.createdAt)}</p>
           </div>
         </div>
+        <h3 className="mt-5 text-xl font-semibold leading-snug transition-colors group-hover:text-pine-700">{job.title}</h3>
+        <p className="mt-2 flex items-start gap-1.5 text-sm text-muted"><MapPin className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden />{job.location}</p>
+        <p className="mt-4 text-sm text-muted">
+          <span className="font-medium text-pine-700">{EMPLOYMENT_LABEL[job.employmentType]}</span>
+          {job.category && <> · {job.category.name}</>}
+        </p>
+        {closing && <p className="mt-2 text-sm font-semibold text-amber-800">{closing}</p>}
       </div>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Badge tone="pine">{EMPLOYMENT_LABEL[job.employmentType]}</Badge>
-        {job.category && <Badge tone="sand">{job.category.name}</Badge>}
+      <div className="mx-6 flex items-center justify-between gap-3 border-t border-line py-4">
+        {salary
+          ? <p className="font-display text-lg font-bold tracking-[-0.015em] text-pine-900">{salary}</p>
+          : <p className="text-sm text-muted">Gaji tidak dicantumkan</p>}
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-pine-50 text-pine-900 transition-colors duration-300 group-hover:bg-pine-900 group-hover:text-sand-300" aria-hidden>
+          <ArrowUpRight className="size-5" strokeWidth={1.75} />
+        </span>
       </div>
     </Link>
   );

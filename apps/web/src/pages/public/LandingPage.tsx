@@ -1,14 +1,14 @@
-import { useState, type FormEvent, type CSSProperties } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowRight, BadgeCheck, Bell, FileCheck2, MapPin, Search, ShieldCheck, UserRoundPlus, Zap } from 'lucide-react';
 
-import { useCategories, useJobs } from '../../features/jobs/queries';
-import { categoryIcon } from '../../features/jobs/category-icon';
+import { CategoryDirectory } from '../../features/jobs/CategoryDirectory';
+import { useLatestJobs } from '../../features/jobs/queries';
 import { HeroScene } from '../../components/common/HeroScene';
 import { JobCard } from '../../components/common/JobCard';
 import { Button, ButtonLink } from '../../components/ui/Button';
 import { ListSkeleton, Skeleton } from '../../components/ui/Loading';
-import { EmptyState, ErrorState } from '../../components/ui/States';
+import { ErrorState } from '../../components/ui/States';
 import { useAuth, homeFor } from '../../features/auth/AuthContext';
 import { formatSalary } from '../../utils/format';
 
@@ -17,8 +17,7 @@ export function LandingPage() {
   const { user } = useAuth();
   const [q, setQ] = useState('');
   const [lokasi, setLokasi] = useState('');
-  const latest = useJobs({ page: 1, limit: 6 });
-  const categories = useCategories();
+  const latest = useLatestJobs();
 
   const search = (e: FormEvent) => {
     e.preventDefault();
@@ -28,7 +27,9 @@ export function LandingPage() {
     navigate(`/lowongan${p.size ? `?${p}` : ''}`);
   };
 
+  // Tiga teratas tampil di bar "Baru dibuka"; sisanya di bagian bawah agar tidak berulang.
   const featured = latest.data?.data.slice(0, 3) ?? [];
+  const more = latest.data?.data.slice(3) ?? [];
 
   return (
     <>
@@ -97,55 +98,33 @@ export function LandingPage() {
       </section>
 
       {/* KATEGORI */}
-      <section className="container-page pb-12 pt-20" aria-labelledby="kategori-title">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <h2 id="kategori-title" className="text-2xl font-bold sm:text-3xl">Jelajahi kategori</h2>
-            <p className="mt-2 text-muted">Pilih bidang yang sesuai dengan minat dan keahlian Anda.</p>
-          </div>
+      <section className="container-page grid gap-8 py-20 lg:grid-cols-[18rem_1fr] lg:gap-16 lg:py-28" aria-labelledby="kategori-title">
+        <div>
+          <h2 id="kategori-title" className="text-balance text-3xl font-bold leading-tight sm:text-4xl">Pilih bidang Anda</h2>
+          <p className="mt-4 max-w-sm leading-relaxed text-muted">Mulai dari keahlian yang Anda punya, lalu lihat siapa yang sedang mencarinya.</p>
         </div>
-        {/* Jumlah kolom desktop mengikuti jumlah kategori dari API agar tidak ada item sendirian di baris terakhir. */}
-        <div
-          className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-[repeat(var(--cat-cols),minmax(0,1fr))] max-sm:[&>*:last-child:nth-child(odd)]:col-span-2"
-          style={{ '--cat-cols': Math.min(categories.data?.length || 6, 8) } as CSSProperties}
-        >
-          {categories.isLoading
-            ? Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-24 rounded-2xl" />)
-            : categories.error
-              ? <ErrorState className="col-span-full" error={categories.error} onRetry={() => categories.refetch()} />
-              : categories.data?.length === 0
-                ? <EmptyState className="col-span-full" title="Belum ada kategori" />
-                : categories.data?.map((c) => {
-                  const Icon = categoryIcon(c.slug);
-                  return (
-                  <Link key={c.id} to={`/lowongan?kategori=${c.slug}`} className="group flex flex-col justify-between gap-6 rounded-2xl border border-line bg-white p-4 transition hover:-translate-y-0.5 hover:border-pine-200 hover:shadow-soft">
-                    <span className="flex size-9 items-center justify-center rounded-xl bg-pine-50 text-pine-700 transition group-hover:bg-pine-900 group-hover:text-sand-300"><Icon className="size-4" aria-hidden /></span>
-                    <span className="text-sm font-semibold leading-snug">{c.name}</span>
-                  </Link>
-                  );
-                })}
-        </div>
+        <CategoryDirectory />
       </section>
 
-      {/* LOWONGAN TERBARU */}
-      <section className="container-page py-12" aria-labelledby="terbaru-title">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 id="terbaru-title" className="text-2xl font-bold sm:text-3xl">Lowongan terbaru</h2>
-            <p className="mt-2 text-muted">Diperbarui langsung dari perusahaan.</p>
+      {/* LOWONGAN LAINNYA */}
+      {(latest.isLoading || latest.error || more.length > 0) && (
+        <section className="border-y border-line bg-sand-100/60 py-20 lg:py-24" aria-labelledby="terbaru-title">
+          <div className="container-page">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 id="terbaru-title" className="text-3xl font-bold leading-tight sm:text-4xl">Lowongan lainnya</h2>
+              <ButtonLink to="/lowongan" variant="outline">Lihat semua <ArrowRight className="size-4" aria-hidden /></ButtonLink>
+            </div>
+            <div className="mt-10">
+              {latest.isLoading ? <ListSkeleton rows={2} />
+                : latest.error ? <ErrorState error={latest.error} onRetry={() => latest.refetch()} />
+                : <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{more.map((j) => <JobCard key={j.id} job={j} to={`/lowongan/${j.id}`} />)}</div>}
+            </div>
           </div>
-          <ButtonLink to="/lowongan" variant="outline" size="sm">Lihat semua <ArrowRight className="size-4" aria-hidden /></ButtonLink>
-        </div>
-        <div className="mt-8">
-          {latest.isLoading ? <ListSkeleton rows={2} />
-            : latest.error ? <ErrorState error={latest.error} onRetry={() => latest.refetch()} />
-            : latest.data?.data.length === 0 ? <EmptyState title="Belum ada lowongan" description="Lowongan yang dibuka perusahaan akan tampil di sini." />
-            : <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{latest.data?.data.map((j) => <JobCard key={j.id} job={j} to={`/lowongan/${j.id}`} />)}</div>}
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* CARA KERJA */}
-      <section id="cara-kerja" className="container-page scroll-mt-19 py-12" aria-labelledby="cara-title">
+      <section id="cara-kerja" className="container-page scroll-mt-19 pb-12 pt-20" aria-labelledby="cara-title">
         <div className="rounded-[2rem] bg-sand-100 px-6 py-12 sm:px-12">
           <h2 id="cara-title" className="text-center text-2xl font-bold sm:text-3xl">Cara kerja LowonganKu</h2>
           <p className="mx-auto mt-2 max-w-lg text-center text-muted">Tiga langkah sederhana dari mencari hingga diterima.</p>

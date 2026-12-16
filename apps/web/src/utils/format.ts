@@ -82,6 +82,14 @@ export function isDeadlinePassed(deadline: string | null | undefined, now = new 
   return Boolean(deadline) && deadline!.slice(0, 10) < todayYmd(now);
 }
 
+/** Pengingat bila batas lamaran tinggal 7 hari atau kurang; selain itu null. */
+export function deadlineNotice(deadline: string | null | undefined, now = new Date()): string | null {
+  if (!deadline) return null;
+  const days = Math.round((Date.parse(deadline.slice(0, 10)) - Date.parse(todayYmd(now))) / 86_400_000);
+  if (Number.isNaN(days) || days < 0 || days > 7) return null;
+  return days === 0 ? 'Tutup hari ini' : days === 1 ? 'Tutup besok' : `Tutup ${days} hari lagi`;
+}
+
 export function timeAgo(iso: string, now = Date.now()): string {
   const diff = Math.max(0, now - new Date(iso).getTime());
   const m = Math.floor(diff / 60000);
