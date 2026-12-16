@@ -6,7 +6,7 @@ export function PageHeader({ title, description, actions, back }: { title: strin
   return (
     <div className="mb-8">
       {back && (
-        <Link to={back.to} className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition hover:text-pine-900">
+        <Link to={back.to} className="-my-2 mb-2 inline-flex items-center gap-1.5 py-2 text-sm font-medium text-muted transition hover:text-pine-900">
           <ArrowLeft className="size-4" aria-hidden />{back.label}
         </Link>
       )}

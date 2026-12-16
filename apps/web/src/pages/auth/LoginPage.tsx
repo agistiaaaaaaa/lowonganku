@@ -62,7 +62,7 @@ export function LoginPage() {
           {(a) => (
             <div className="relative">
               <Input {...a} type={show ? 'text' : 'password'} autoComplete="current-password" className="pr-12" {...register('password')} />
-              <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-muted hover:text-ink" aria-label={show ? 'Sembunyikan password' : 'Tampilkan password'}>
+              <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2.5 text-muted hover:text-ink" aria-label={show ? 'Sembunyikan password' : 'Tampilkan password'}>
                 {show ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
               </button>
             </div>

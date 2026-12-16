@@ -43,7 +43,7 @@ export function Dropdown({ trigger, items, align = 'right', label }: { trigger: 
             if (it.type === 'label') return (
               <div key={i} className="px-3 py-2">
                 <p className="truncate text-sm font-semibold">{it.label}</p>
-                {it.sublabel && <p className="truncate text-xs text-muted">{it.sublabel}</p>}
+                {it.sublabel && <p className="text-xs text-muted wrap-anywhere">{it.sublabel}</p>}
               </div>
             );
             if (it.type === 'link') return (

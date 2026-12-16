@@ -8,6 +8,7 @@ const categories = [
   ['Penjualan & Pemasaran', 'penjualan-pemasaran'],
   ['Keuangan & Akuntansi', 'keuangan-akuntansi'],
   ['Pendidikan', 'pendidikan'],
+  ['Operasional', 'operasional'],
 ];
 
 async function main() {

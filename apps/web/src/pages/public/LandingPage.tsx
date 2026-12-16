@@ -1,11 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type CSSProperties } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { ArrowRight, BadgeCheck, Bell, Building2, ClipboardList, Code2, FileCheck2, GraduationCap, Hotel, MapPin, Search, ShieldCheck, Sparkles, Store, UserRoundPlus, Wallet, Zap, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Bell, Building2, ClipboardList, Code2, FileCheck2, GraduationCap, Hotel, MapPin, Search, ShieldCheck, Sparkles, Store, Truck, UserRoundPlus, Wallet, Zap, type LucideIcon } from 'lucide-react';
 
 /** Ikon per kategori berdasarkan slug dari API; kategori baru memakai ikon umum. */
 const CATEGORY_ICON: Record<string, LucideIcon> = {
   administrasi: ClipboardList, 'keuangan-akuntansi': Wallet, 'pariwisata-perhotelan': Hotel,
-  pendidikan: GraduationCap, 'penjualan-pemasaran': Store, 'teknologi-informasi': Code2,
+  pendidikan: GraduationCap, 'penjualan-pemasaran': Store, 'teknologi-informasi': Code2, operasional: Truck,
 };
 import { useCategories, useJobs } from '../../features/jobs/queries';
 import { JobCard } from '../../components/common/JobCard';
@@ -115,7 +115,11 @@ export function LandingPage() {
             <p className="mt-2 text-muted">Pilih bidang yang sesuai dengan minat dan keahlian Anda.</p>
           </div>
         </div>
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {/* Jumlah kolom desktop mengikuti jumlah kategori dari API agar tidak ada item sendirian di baris terakhir. */}
+        <div
+          className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-[repeat(var(--cat-cols),minmax(0,1fr))] max-sm:[&>*:last-child:nth-child(odd)]:col-span-2"
+          style={{ '--cat-cols': Math.min(categories.data?.length || 6, 8) } as CSSProperties}
+        >
           {categories.isLoading
             ? Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-24 rounded-2xl" />)
             : categories.error

@@ -45,8 +45,8 @@ export function CompanyApplicantDetailPage() {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2"><h2 className="text-xl font-bold">{seeker.name}</h2><ApplicationStatusBadge status={app.status} /></div>
                 <ul className="mt-3 grid gap-2 text-sm text-muted sm:grid-cols-2">
-                  <li className="flex items-center gap-2"><Mail className="size-4" aria-hidden /><a href={`mailto:${seeker.email}`} title={seeker.email} className="truncate hover:text-pine-700">{seeker.email}</a></li>
-                  {seeker.phone && <li className="flex items-center gap-2"><Phone className="size-4" aria-hidden /><a href={`tel:${seeker.phone}`} className="hover:text-pine-700">{seeker.phone}</a></li>}
+                  <li className="flex items-center gap-2"><Mail className="size-4" aria-hidden /><a href={`mailto:${seeker.email}`} className="-my-1.5 min-w-0 py-1.5 wrap-anywhere hover:text-pine-700">{seeker.email}</a></li>
+                  {seeker.phone && <li className="flex items-center gap-2"><Phone className="size-4" aria-hidden /><a href={`tel:${seeker.phone}`} className="-my-1.5 py-1.5 hover:text-pine-700">{seeker.phone}</a></li>}
                   {(p?.address || seeker.city) && <li className="flex items-center gap-2"><MapPin className="size-4" aria-hidden />{[p?.address, seeker.city].filter(Boolean).join(', ')}</li>}
                   {p?.birthDate && <li className="flex items-center gap-2"><Cake className="size-4" aria-hidden />{formatDate(p.birthDate, { day: 'numeric', month: 'long', year: 'numeric' })}</li>}
                 </ul>

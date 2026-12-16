@@ -138,12 +138,12 @@ export function JobDetail({ id, backTo, backLabel }: { id: string; backTo: strin
             <div className="mt-4 flex items-center gap-3">
               <Avatar name={v.company.name} size="md" square />
               <div className="min-w-0">
-                <p className="truncate font-semibold">{v.company.name}</p>
+                <p className="line-clamp-2 font-semibold">{v.company.name}</p>
                 <p className="truncate text-sm text-muted">{[v.company.industry, v.company.city].filter(Boolean).join(' · ') || 'Informasi belum dilengkapi'}</p>
               </div>
             </div>
             {website && (
-              <a href={website} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-pine-700 hover:underline">
+              <a href={website} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 py-2 text-sm font-medium text-pine-700 hover:underline">
                 <Globe className="size-4" aria-hidden />Situs perusahaan<ExternalLink className="size-3.5" aria-hidden />
               </a>
             )}

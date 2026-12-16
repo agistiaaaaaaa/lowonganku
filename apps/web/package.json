@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
-    "qa:chrome": "node scripts/chrome-qa.mjs"
+    "qa:chrome": "node scripts/chrome-qa.mjs",
+    "qa:responsive": "node scripts/responsive-qa.mjs"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

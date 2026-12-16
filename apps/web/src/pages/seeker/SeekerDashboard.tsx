@@ -51,7 +51,7 @@ export function SeekerDashboard() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <Card>
-          <CardHeader title="Lamaran terbaru" action={<Link to="/pencari/lamaran" className="text-sm font-semibold text-pine-700 hover:underline">Lihat semua</Link>} />
+          <CardHeader title="Lamaran terbaru" action={<Link to="/pencari/lamaran" className="-my-2 inline-flex py-2 text-sm font-semibold text-pine-700 hover:underline">Lihat semua</Link>} />
           <CardBody>
             {recent.isLoading ? <ListSkeleton rows={2} />
               : recent.error ? <ErrorState error={recent.error} onRetry={() => recent.refetch()} />
@@ -92,7 +92,7 @@ export function SeekerDashboard() {
       <section className="mt-10" aria-labelledby="rekomendasi">
         <div className="mb-4 flex items-center justify-between">
           <h2 id="rekomendasi" className="text-lg font-semibold">Lowongan terbaru</h2>
-          <Link to="/pencari/lowongan" className="inline-flex items-center gap-1 text-sm font-semibold text-pine-700 hover:underline">Jelajahi <ArrowRight className="size-4" aria-hidden /></Link>
+          <Link to="/pencari/lowongan" className="-my-2 inline-flex items-center gap-1 py-2 text-sm font-semibold text-pine-700 hover:underline">Jelajahi <ArrowRight className="size-4" aria-hidden /></Link>
         </div>
         {jobs.isLoading ? <ListSkeleton rows={2} />
           : jobs.error ? <ErrorState error={jobs.error} onRetry={() => jobs.refetch()} />

@@ -66,6 +66,11 @@
 }
 
 @layer base {
+  /* Item grid boleh menyusut di bawah lebar min-content (teks panjang/email/truncate),
+     sehingga kolom tidak melebar melewati layar. Spesifisitas 0: kelas min-w-* tetap menang. */
+  :where(.grid) > * {
+    min-width: 0;
+  }
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

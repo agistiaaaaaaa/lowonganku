@@ -40,7 +40,7 @@ export function CompanyDashboard() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <Card>
-          <CardHeader title="Pelamar terbaru" action={<Link to="/perusahaan/pelamar" className="text-sm font-semibold text-pine-700 hover:underline">Lihat semua</Link>} />
+          <CardHeader title="Pelamar terbaru" action={<Link to="/perusahaan/pelamar" className="-my-2 inline-flex py-2 text-sm font-semibold text-pine-700 hover:underline">Lihat semua</Link>} />
           <CardBody>
             {recent.isLoading ? <ListSkeleton rows={2} />
               : recent.error ? <ErrorState error={recent.error} onRetry={() => recent.refetch()} />
@@ -74,7 +74,7 @@ export function CompanyDashboard() {
           </Card>
 
           <Card>
-            <CardHeader title="Lowongan Anda" action={<Link to="/perusahaan/lowongan" className="text-sm font-semibold text-pine-700 hover:underline">Kelola</Link>} />
+            <CardHeader title="Lowongan Anda" action={<Link to="/perusahaan/lowongan" className="-my-2 inline-flex py-2 text-sm font-semibold text-pine-700 hover:underline">Kelola</Link>} />
             <CardBody>
               {jobs.isLoading ? <ListSkeleton rows={1} /> : !jobs.data?.length ? (
                 <EmptyState title="Belum ada lowongan" action={<ButtonLink to="/perusahaan/lowongan/baru" size="sm">Pasang lowongan pertama</ButtonLink>} />
@@ -83,7 +83,7 @@ export function CompanyDashboard() {
                   {jobs.data.slice(0, 5).map((j) => (
                     <li key={j.id}>
                       <Link to={`/perusahaan/pelamar?vacancyId=${j.id}`} className="flex items-center justify-between gap-3 rounded-xl px-2 py-2 text-sm transition hover:bg-pine-50">
-                        <span className="truncate font-medium">{j.title}</span>
+                        <span className="line-clamp-2 font-medium">{j.title}</span>
                         <VacancyStatusBadge status={j.status} />
                       </Link>
                     </li>

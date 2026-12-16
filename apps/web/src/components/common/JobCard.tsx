@@ -13,7 +13,7 @@ export function JobCard({ job, to }: { job: VacancyV2Item; to: string }) {
       <div className="flex items-start gap-4">
         <Avatar name={job.company.name} size="lg" square />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm text-muted">{job.company.name}</p>
+          <p className="line-clamp-2 text-sm text-muted">{job.company.name}</p>
           <h3 className="mt-0.5 text-lg font-semibold leading-snug transition group-hover:text-pine-700">{job.title}</h3>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted">
             <span className="inline-flex items-center gap-1.5"><MapPin className="size-4" aria-hidden />{job.location}</span>

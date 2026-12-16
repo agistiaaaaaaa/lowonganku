@@ -102,7 +102,16 @@ class Tab {
     })()`);
   }
   hasText(t) { return this.eval(`document.body.innerText.includes(${JSON.stringify(t)})`); }
-  noOverflow() { return this.eval('document.documentElement.scrollWidth <= window.innerWidth + 1'); }
+  // Bandingkan dengan lebar layar SEBENARNYA (clientWidth). Di emulasi mobile, innerWidth ikut melebar
+  // ketika konten meluap, sehingga scrollWidth <= innerWidth selalu benar dan overflow tidak terdeteksi.
+  noOverflow() {
+    return this.eval(`(() => {
+      const vw = document.documentElement.clientWidth;
+      return [...document.querySelectorAll('body *')]
+        .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('.overflow-x-auto'); })
+        .every((e) => e.getBoundingClientRect().right <= vw + 1);
+    })()`);
+  }
 }
 
 const allTabs = [];

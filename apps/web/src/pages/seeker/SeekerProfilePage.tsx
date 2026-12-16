@@ -43,7 +43,7 @@ export function SeekerProfilePage() {
           <CardBody className="text-center">
             <Avatar name={p.fullName} size="xl" className="mx-auto" />
             <p className="mt-4 font-display text-lg font-semibold">{p.fullName}</p>
-            <p className="text-sm text-muted">{p.email}</p>
+            <p className="text-sm text-muted wrap-anywhere">{p.email}</p>
             {p.city && <p className="mt-1 text-sm text-muted">{p.city}</p>}
             <nav aria-label="Bagian profil" className="mt-6 space-y-1 text-left text-sm">
               {[['#pribadi', 'Informasi pribadi'], ['#pendidikan', 'Pendidikan'], ['#keahlian', 'Keahlian'], ['#cv', 'CV / resume']].map(([href, label]) => (
@@ -167,8 +167,8 @@ function EducationSection({ items }: { items: Education[] }) {
                   <p className="mt-1 text-xs text-muted">{e.startYear} – {e.endYear ?? 'sekarang'}{e.gpa !== null ? ` · IPK ${e.gpa.toFixed(2)}` : ''}</p>
                 </div>
                 <div className="flex gap-1">
-                  <button type="button" onClick={() => setEditing(e)} className="rounded-full p-2 text-muted hover:bg-pine-50 hover:text-pine-900" aria-label={`Edit ${e.institution}`}><Pencil className="size-4" aria-hidden /></button>
-                  <button type="button" onClick={() => setDeleting(e)} className="rounded-full p-2 text-muted hover:bg-rose-50 hover:text-rose-600" aria-label={`Hapus ${e.institution}`}><Trash2 className="size-4" aria-hidden /></button>
+                  <button type="button" onClick={() => setEditing(e)} className="rounded-full p-2.5 text-muted hover:bg-pine-50 hover:text-pine-900" aria-label={`Edit ${e.institution}`}><Pencil className="size-4" aria-hidden /></button>
+                  <button type="button" onClick={() => setDeleting(e)} className="rounded-full p-2.5 text-muted hover:bg-rose-50 hover:text-rose-600" aria-label={`Hapus ${e.institution}`}><Trash2 className="size-4" aria-hidden /></button>
                 </div>
               </li>
             ))}
@@ -267,7 +267,7 @@ function SkillSection({ items }: { items: SeekerProfile['skills'] }) {
                 <li key={s.id} className="inline-flex items-center gap-2 rounded-full border border-line bg-white py-1.5 pl-3.5 pr-1.5 text-sm">
                   <span className="font-medium">{s.name}</span>
                   <Badge tone="pine">{SKILL_LEVEL_LABEL[s.level]}</Badge>
-                  <button type="button" onClick={() => onRemove(s.id, s.name)} disabled={remove.isPending} className="rounded-full p-1 text-muted hover:bg-rose-50 hover:text-rose-600" aria-label={`Hapus keahlian ${s.name}`}>
+                  <button type="button" onClick={() => onRemove(s.id, s.name)} disabled={remove.isPending} className="-my-2 -mr-1 rounded-full p-2.5 text-muted hover:bg-rose-50 hover:text-rose-600" aria-label={`Hapus keahlian ${s.name}`}>
                     <X className="size-3.5" aria-hidden />
                   </button>
                 </li>
@@ -332,10 +332,10 @@ function ResumeSection({ items }: { items: SeekerProfile['resumes'] }) {
                 <FileText className="size-5 shrink-0 text-pine-600" aria-hidden />
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 truncate text-sm font-semibold">{r.title}{r.isPrimary && <Badge tone="sand"><Star className="size-3" aria-hidden />Utama</Badge>}</p>
-                  <p className="truncate text-xs text-muted">{r.fileUrl}</p>
+                  <p className="truncate text-xs text-muted" title={r.fileUrl}>{r.fileUrl}</p>
                 </div>
-                <a href={r.fileUrl} target="_blank" rel="noopener noreferrer" className="rounded-full p-2 text-muted hover:bg-pine-50 hover:text-pine-900" aria-label={`Buka ${r.title}`}><ExternalLink className="size-4" aria-hidden /></a>
-                <button type="button" onClick={() => setDeleting({ id: r.id, title: r.title })} className="rounded-full p-2 text-muted hover:bg-rose-50 hover:text-rose-600" aria-label={`Hapus ${r.title}`}><Trash2 className="size-4" aria-hidden /></button>
+                <a href={r.fileUrl} target="_blank" rel="noopener noreferrer" className="rounded-full p-2.5 text-muted hover:bg-pine-50 hover:text-pine-900" aria-label={`Buka ${r.title}`}><ExternalLink className="size-4" aria-hidden /></a>
+                <button type="button" onClick={() => setDeleting({ id: r.id, title: r.title })} className="rounded-full p-2.5 text-muted hover:bg-rose-50 hover:text-rose-600" aria-label={`Hapus ${r.title}`}><Trash2 className="size-4" aria-hidden /></button>
               </li>
             ))}
           </ul>
