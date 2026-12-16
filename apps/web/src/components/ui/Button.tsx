@@ -16,7 +16,7 @@ const variants: Record<ButtonVariant, string> = {
   outline: 'border border-line bg-white text-ink hover:border-pine-300 hover:bg-pine-50/50',
   ghost: 'text-muted hover:bg-pine-50 hover:text-pine-900',
   danger: 'bg-rose-600 text-white shadow-soft hover:bg-rose-700',
-  sand: 'bg-sand-300 text-pine-950 shadow-soft hover:bg-sand-400',
+  sand: 'bg-linear-to-b from-[#f2d79d] to-[#ddb05c] text-pine-950 shadow-[inset_0_1px_0_rgb(255_255_255/0.55),0_6px_20px_-8px_rgb(232_195_126/0.5)] hover:brightness-105',
 };
 
 const sizes: Record<ButtonSize, string> = {

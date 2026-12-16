@@ -1,20 +1,16 @@
 import { useState, type FormEvent, type CSSProperties } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { ArrowRight, BadgeCheck, Bell, Building2, ClipboardList, Code2, FileCheck2, GraduationCap, Hotel, MapPin, Search, ShieldCheck, Sparkles, Store, Truck, UserRoundPlus, Wallet, Zap, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Bell, FileCheck2, MapPin, Search, ShieldCheck, UserRoundPlus, Zap } from 'lucide-react';
 
-/** Ikon per kategori berdasarkan slug dari API; kategori baru memakai ikon umum. */
-const CATEGORY_ICON: Record<string, LucideIcon> = {
-  administrasi: ClipboardList, 'keuangan-akuntansi': Wallet, 'pariwisata-perhotelan': Hotel,
-  pendidikan: GraduationCap, 'penjualan-pemasaran': Store, 'teknologi-informasi': Code2, operasional: Truck,
-};
 import { useCategories, useJobs } from '../../features/jobs/queries';
+import { categoryIcon } from '../../features/jobs/category-icon';
+import { HeroScene } from '../../components/common/HeroScene';
 import { JobCard } from '../../components/common/JobCard';
 import { Button, ButtonLink } from '../../components/ui/Button';
 import { ListSkeleton, Skeleton } from '../../components/ui/Loading';
 import { EmptyState, ErrorState } from '../../components/ui/States';
-import { Avatar } from '../../components/ui/Avatar';
 import { useAuth, homeFor } from '../../features/auth/AuthContext';
-import { EMPLOYMENT_LABEL, formatSalary } from '../../utils/format';
+import { formatSalary } from '../../utils/format';
 
 export function LandingPage() {
   const navigate = useNavigate();
@@ -32,83 +28,76 @@ export function LandingPage() {
     navigate(`/lowongan${p.size ? `?${p}` : ''}`);
   };
 
-  const total = latest.data?.meta.total;
-  const featured = latest.data?.data.slice(0, 2) ?? [];
+  const featured = latest.data?.data.slice(0, 3) ?? [];
 
   return (
     <>
-      {/* HERO */}
-      <section className="relative overflow-hidden">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-40 h-[560px] bg-[radial-gradient(60%_60%_at_70%_30%,rgb(232_195_126/0.28),transparent_70%),radial-gradient(50%_50%_at_10%_10%,rgb(58_120_105/0.18),transparent_70%)]" />
-        <div className="container-page relative grid items-center gap-12 pb-16 pt-10 sm:pt-16 lg:grid-cols-[1.15fr_1fr] lg:pb-24">
-          <div className="animate-slide-up">
-            <span className="inline-flex items-center gap-2 rounded-full border border-pine-100 bg-white/80 px-3 py-1 text-xs font-semibold text-pine-700 shadow-soft">
-              <Sparkles className="size-3.5 text-sand-400" aria-hidden />
-              {typeof total === 'number' ? `${total} lowongan aktif saat ini` : 'Bursa kerja lokal'}
-            </span>
-            <h1 className="text-balance mt-5 text-4xl font-extrabold leading-[1.08] sm:text-5xl lg:text-[3.6rem]">
-              Kerja yang tepat, <span className="relative whitespace-nowrap text-pine-700">dekat<svg aria-hidden viewBox="0 0 200 12" className="absolute -bottom-1.5 left-0 w-full" preserveAspectRatio="none"><path d="M2 9C50 3 150 1 198 7" stroke="#e8c37e" strokeWidth="5" fill="none" strokeLinecap="round" /></svg></span> dari rumah.
+      {/* HERO: ilustrasi melamar kerja di kanan (di bawah teks pada layar kecil); lowongan terbaru menjadi bar yang menumpang di tepi bawah. */}
+      <section className="relative bg-pine-950">
+        <HeroScene />
+        <div className="container-page relative pb-[22.5rem] pt-8 sm:pb-[29rem] sm:pt-14 lg:min-h-[41rem] lg:pb-48 lg:pt-24 2xl:min-h-[50rem] 2xl:pt-36">
+          <div className="max-w-[34rem] animate-slide-up lg:max-w-[30rem]">
+            <h1 className="text-balance text-[2.5rem] font-bold leading-[1.04] -tracking-[0.034em] text-white sm:text-5xl lg:whitespace-nowrap lg:text-hero">
+              Kerja yang tepat, <br className="hidden lg:block" />dekat dari rumah.
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
-              LowonganKu mempertemukan pencari kerja dengan perusahaan lokal. Lamar dalam hitungan menit dan pantau status lamaran Anda secara transparan.
+            <p className="mt-5 max-w-lg text-base leading-relaxed text-pine-100 sm:text-lg">
+              Temukan lowongan dari perusahaan lokal, lamar dalam hitungan menit, dan pantau status lamaran Anda.
             </p>
 
-            <form onSubmit={search} role="search" aria-label="Cari lowongan" className="mt-8 flex flex-col gap-2 rounded-3xl border border-line bg-white p-2 shadow-lift sm:flex-row sm:rounded-full">
-              <label className="flex flex-1 items-center gap-2 px-4">
-                <Search className="size-5 shrink-0 text-muted" aria-hidden />
+            <form onSubmit={search} role="search" aria-label="Cari lowongan" className="mt-8 flex flex-col gap-1 rounded-3xl bg-white p-2 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.7)] sm:flex-row sm:gap-1 sm:rounded-full">
+              <label className="flex flex-1 items-center gap-2.5 px-4 lg:px-3">
+                <Search className="size-5 shrink-0 text-pine-600" strokeWidth={1.75} aria-hidden />
                 <span className="sr-only">Kata kunci</span>
-                <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={100} placeholder="Posisi, mis. kasir" className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted/70" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={100} placeholder="Posisi kerja" className="h-12 w-full bg-transparent text-base outline-none placeholder:text-muted" />
               </label>
-              <div className="hidden w-px bg-line sm:block" aria-hidden />
-              <label className="flex flex-1 items-center gap-2 px-4">
-                <MapPin className="size-5 shrink-0 text-muted" aria-hidden />
+              <div className="mx-4 h-px bg-line sm:mx-0 sm:my-2 sm:h-auto sm:w-px" aria-hidden />
+              <label className="flex flex-1 items-center gap-2.5 px-4 lg:px-3">
+                <MapPin className="size-5 shrink-0 text-pine-600" strokeWidth={1.75} aria-hidden />
                 <span className="sr-only">Lokasi</span>
-                <input value={lokasi} onChange={(e) => setLokasi(e.target.value)} maxLength={100} placeholder="Lokasi" className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted/70" />
+                <input value={lokasi} onChange={(e) => setLokasi(e.target.value)} maxLength={100} placeholder="Lokasi" className="h-12 w-full bg-transparent text-base outline-none placeholder:text-muted" />
               </label>
-              <Button type="submit" size="lg" className="sm:h-12">Cari lowongan</Button>
+              <Button type="submit" size="lg" variant="sand" className="sm:h-12 lg:px-5">Cari lowongan</Button>
             </form>
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted">
-              <span className="inline-flex items-center gap-1.5"><BadgeCheck className="size-4 text-pine-500" aria-hidden />Gratis untuk pencari kerja</span>
-              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="size-4 text-pine-500" aria-hidden />Data Anda hanya untuk perusahaan yang Anda lamar</span>
-            </div>
-          </div>
-
-          {/* Panel visual berisi lowongan NYATA terbaru */}
-          <div className="relative hidden lg:block" aria-label="Lowongan terbaru">
-            <div className="absolute -right-6 -top-6 size-40 rounded-[2.5rem] bg-sand-200/70" aria-hidden />
-            <div className="absolute -bottom-8 -left-8 size-28 rounded-[2rem] bg-pine-100" aria-hidden />
-            <div className="relative space-y-4 rounded-[2rem] bg-pine-950 p-6 shadow-lift">
-              <div className="flex items-center justify-between">
-                <p className="font-display text-sm font-semibold text-white">Baru dibuka</p>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs text-pine-100"><span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />Langsung dari perusahaan</span>
-              </div>
-              {latest.isLoading ? (
-                [0, 1].map((i) => <div key={i} className="rounded-2xl bg-white p-5"><Skeleton className="h-4 w-1/2" /><Skeleton className="mt-3 h-3 w-3/4" /></div>)
-              ) : featured.length ? (
-                featured.map((j) => (
-                  <Link key={j.id} to={`/lowongan/${j.id}`} className="flex items-center gap-4 rounded-2xl bg-white p-5 transition hover:-translate-y-0.5">
-                    <Avatar name={j.company.name} size="lg" square />
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold">{j.title}</p>
-                      <p className="truncate text-sm text-muted">{j.company.name} · {j.location}</p>
-                      <p className="mt-1 text-xs font-medium text-pine-600">{EMPLOYMENT_LABEL[j.employmentType]}{formatSalary(j.salary?.min, j.salary?.max) ? ` · ${formatSalary(j.salary?.min, j.salary?.max)}` : ''}</p>
-                    </div>
-                  </Link>
-                ))
-              ) : (
-                <div className="rounded-2xl bg-white/5 p-6 text-sm text-pine-100">Belum ada lowongan dibuka. Jadilah perusahaan pertama yang memasang lowongan.</div>
-              )}
-              <Link to="/lowongan" className="flex items-center justify-center gap-2 rounded-2xl border border-white/15 py-3 text-sm font-semibold text-white transition hover:bg-white/10">
-                Lihat semua lowongan <ArrowRight className="size-4" aria-hidden />
-              </Link>
+            <div className="mt-6 hidden flex-wrap items-center gap-x-6 gap-y-2 text-sm text-pine-100 sm:flex">
+              <span className="inline-flex items-center gap-1.5"><BadgeCheck className="size-4 text-sand-300" aria-hidden />Gratis untuk pencari kerja</span>
+              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="size-4 text-sand-300" aria-hidden />Data Anda hanya untuk perusahaan yang Anda lamar</span>
             </div>
           </div>
         </div>
       </section>
 
+      {/* Bar lowongan NYATA terbaru, separuh menumpang di hero */}
+      <section className="container-page relative z-10 -mt-8 sm:-mt-16 lg:-mt-20" aria-labelledby="baru-title">
+        <div className="overflow-hidden rounded-3xl bg-white shadow-[0_30px_70px_-30px_rgb(10_37_34/0.55)] lg:grid lg:grid-cols-[13rem_1fr]">
+          <div className="flex items-center justify-between gap-4 bg-pine-900 px-6 py-4 text-white lg:flex-col lg:items-start lg:justify-between lg:py-7">
+            <h2 id="baru-title" className="font-display text-lg font-semibold text-white lg:text-2xl">Baru dibuka</h2>
+            <Link to="/lowongan" className="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-sand-300 lg:min-h-0">
+              Lihat semua <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+            </Link>
+          </div>
+          {latest.isLoading ? (
+            <div className="grid gap-6 p-7 md:grid-cols-3">{[0, 1, 2].map((i) => <div key={i}><Skeleton className="h-4 w-3/4" /><Skeleton className="mt-3 h-3 w-1/2" /></div>)}</div>
+          ) : featured.length ? (
+            <ul className="divide-y divide-line md:grid md:grid-cols-3 md:divide-x md:divide-y-0">
+              {featured.map((j) => (
+                <li key={j.id}>
+                  <Link to={`/lowongan/${j.id}`} className="group flex h-full flex-col px-6 py-4 transition-colors hover:bg-sand-50 md:py-6">
+                    <p className="truncate text-sm text-muted">{j.company.name}</p>
+                    <p className="mt-1 font-display text-lg font-semibold leading-snug text-ink group-hover:text-pine-700">{j.title}</p>
+                    <p className="mt-auto pt-2 text-sm text-muted md:pt-4">{j.location}{formatSalary(j.salary?.min, j.salary?.max) && <span className="block font-semibold text-pine-700">{formatSalary(j.salary?.min, j.salary?.max)}</span>}</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="p-7 text-muted">{latest.error ? 'Lowongan belum dapat dimuat. Coba lagi sebentar lagi.' : 'Belum ada lowongan dibuka. Jadilah perusahaan pertama yang memasang lowongan.'}</p>
+          )}
+        </div>
+      </section>
+
       {/* KATEGORI */}
-      <section className="container-page py-12" aria-labelledby="kategori-title">
+      <section className="container-page pb-12 pt-20" aria-labelledby="kategori-title">
         <div className="flex items-end justify-between gap-4">
           <div>
             <h2 id="kategori-title" className="text-2xl font-bold sm:text-3xl">Jelajahi kategori</h2>
@@ -127,7 +116,7 @@ export function LandingPage() {
               : categories.data?.length === 0
                 ? <EmptyState className="col-span-full" title="Belum ada kategori" />
                 : categories.data?.map((c) => {
-                  const Icon = CATEGORY_ICON[c.slug] ?? Building2;
+                  const Icon = categoryIcon(c.slug);
                   return (
                   <Link key={c.id} to={`/lowongan?kategori=${c.slug}`} className="group flex flex-col justify-between gap-6 rounded-2xl border border-line bg-white p-4 transition hover:-translate-y-0.5 hover:border-pine-200 hover:shadow-soft">
                     <span className="flex size-9 items-center justify-center rounded-xl bg-pine-50 text-pine-700 transition group-hover:bg-pine-900 group-hover:text-sand-300"><Icon className="size-4" aria-hidden /></span>
@@ -156,7 +145,7 @@ export function LandingPage() {
       </section>
 
       {/* CARA KERJA */}
-      <section className="container-page py-12" aria-labelledby="cara-title">
+      <section id="cara-kerja" className="container-page scroll-mt-19 py-12" aria-labelledby="cara-title">
         <div className="rounded-[2rem] bg-sand-100 px-6 py-12 sm:px-12">
           <h2 id="cara-title" className="text-center text-2xl font-bold sm:text-3xl">Cara kerja LowonganKu</h2>
           <p className="mx-auto mt-2 max-w-lg text-center text-muted">Tiga langkah sederhana dari mencari hingga diterima.</p>
@@ -167,7 +156,7 @@ export function LandingPage() {
               { icon: <Bell className="size-5" />, title: 'Pantau status', text: 'Lihat perkembangan lamaran: menunggu, ditinjau, diterima, atau ditolak.' },
             ].map((s, i) => (
               <li key={s.title} className="relative rounded-3xl bg-white p-6 shadow-soft">
-                <span className="absolute right-6 top-5 font-display text-5xl font-extrabold text-sand-200" aria-hidden>{i + 1}</span>
+                <span className="absolute right-6 top-5 font-display text-5xl font-bold text-sand-200" aria-hidden>{i + 1}</span>
                 <span className="flex size-11 items-center justify-center rounded-2xl bg-pine-900 text-sand-300" aria-hidden>{s.icon}</span>
                 <h3 className="mt-5 text-lg font-semibold">{s.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{s.text}</p>

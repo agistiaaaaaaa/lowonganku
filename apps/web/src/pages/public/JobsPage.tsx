@@ -2,13 +2,16 @@ import { JobBrowser } from '../../features/jobs/JobBrowser';
 
 export function JobsPage() {
   return (
-    <div className="container-page py-10 sm:py-14">
-      <div className="mb-8 max-w-2xl">
-        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-pine-500">Lowongan</p>
-        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Temukan pekerjaan yang tepat</h1>
-        <p className="mt-3 text-muted">Telusuri lowongan terbaru dari perusahaan lokal. Saring berdasarkan kategori, lokasi, dan tipe pekerjaan.</p>
+    <>
+      <section className="bg-pine-950">
+        <div className="container-page pb-12 pt-8 sm:pb-14 sm:pt-12">
+          <h1 className="text-3xl font-bold text-white sm:text-4xl">Temukan pekerjaan yang tepat</h1>
+          <p className="mt-3 max-w-2xl text-pine-200">Telusuri lowongan terbaru dari perusahaan lokal. Saring berdasarkan kategori, lokasi, dan tipe pekerjaan.</p>
+        </div>
+      </section>
+      <div className="container-page py-8 sm:py-10">
+        <JobBrowser detailBase="/lowongan" />
       </div>
-      <JobBrowser detailBase="/lowongan" />
-    </div>
+    </>
   );
 }

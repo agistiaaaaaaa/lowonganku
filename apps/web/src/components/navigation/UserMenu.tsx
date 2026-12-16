@@ -1,9 +1,10 @@
 import { LayoutDashboard, LogOut, UserRound, Building2 } from 'lucide-react';
 import { Dropdown } from '../ui/Dropdown';
 import { Avatar } from '../ui/Avatar';
+import { cn } from '../ui/cn';
 import { homeFor, useAuth } from '../../features/auth/AuthContext';
 
-export function UserMenu() {
+export function UserMenu({ inverse }: { inverse?: boolean }) {
   const { user, logout } = useAuth();
   if (!user) return null;
   const isSeeker = user.role === 'PENCARI';
@@ -11,7 +12,7 @@ export function UserMenu() {
     <Dropdown
       label="Menu akun"
       trigger={
-        <span className="flex items-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-3 transition hover:border-pine-300">
+        <span className={cn('flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 transition', inverse ? 'border-white/20 bg-white/5 text-white hover:border-sand-300' : 'border-line bg-white hover:border-pine-300')}>
           <Avatar name={user.name ?? user.email} size="sm" />
           <span className="hidden max-w-32 truncate text-sm font-medium sm:inline">{user.name ?? user.email}</span>
         </span>

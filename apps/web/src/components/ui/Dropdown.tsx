@@ -37,7 +37,7 @@ export function Dropdown({ trigger, items, align = 'right', label }: { trigger: 
         {trigger}
       </button>
       {open && (
-        <div id={menuId} role="menu" className={cn('absolute z-40 mt-2 w-60 animate-slide-up rounded-2xl border border-line bg-white p-1.5 shadow-lift', align === 'right' ? 'right-0' : 'left-0')}>
+        <div id={menuId} role="menu" className={cn('absolute z-40 mt-2 w-60 animate-slide-up rounded-2xl border border-line bg-white p-1.5 text-ink shadow-lift', align === 'right' ? 'right-0' : 'left-0')}>
           {items.map((it, i) => {
             if (it.type === 'divider') return <div key={i} className="my-1 h-px bg-line" role="separator" />;
             if (it.type === 'label') return (

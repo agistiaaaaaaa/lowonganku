@@ -9,7 +9,7 @@ service 3001–3003 secara langsung dan **tidak memakai data dummy**.
 | Kebutuhan | Pilihan |
 |---|---|
 | UI & build | React 19 + TypeScript (strict), Vite 8 |
-| Styling | Tailwind CSS v4 (`@theme` token di `src/styles/index.css`), font Inter + Plus Jakarta Sans |
+| Styling | Tailwind CSS v4 (`@theme` token di `src/styles/index.css`), font Red Hat Display (judul) + Figtree (isi) |
 | Routing | React Router 7 (library mode), halaman dashboard di-*lazy-load* per role |
 | Data server | TanStack Query 5 (cache, invalidasi setelah mutasi, tanpa retry untuk 4xx) |
 | HTTP | Axios (interceptor Bearer + penanganan 401) dan klien GraphQL ringan |

@@ -47,6 +47,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       navigate('/');
     } else if (had) {
       toast.info(reason === 'expired' ? 'Sesi Anda telah berakhir' : 'Sesi tidak valid', 'Silakan masuk kembali untuk melanjutkan.');
+      // Halaman publik tetap bisa dibaca tanpa login; hanya halaman akun yang diarahkan ke /masuk.
+      if (!/^\/(pencari|perusahaan)(\/|$)/.test(window.location.pathname)) return;
       const next = encodeURIComponent(window.location.pathname + window.location.search);
       navigate(`/masuk?next=${next}`, { replace: true });
     }
