@@ -3,7 +3,7 @@ import { cn } from '../ui/cn';
 
 /**
  * Simbol LowonganKu: huruf L yang menaungi sosok orang; tubuhnya sekaligus pintu yang terbuka.
- * Jiplakan vektor dari gambar rancangan yang dipilih (Gemini); koordinat = piksel gambar asli.
+ * Path vektor mengikuti rancangan logo; koordinat = piksel gambar asli.
  * public/favicon.svg memakai path yang sama; ubah keduanya bersamaan.
  */
 export function LogoMark({ className, inverse }: { className?: string; inverse?: boolean }) {

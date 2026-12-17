@@ -7,7 +7,7 @@ import penjualan from '../../assets/bidang/penjualan-pemasaran.webp';
 import teknologi from '../../assets/bidang/teknologi-informasi.webp';
 import { categoryIcon } from './category-icon';
 
-/** Potret pekerja per bidang (ilustrasi buatan AI, segaya dengan hero). Ukuran kepala dan matahari sudah disamakan. */
+/** Potret pekerja per bidang, segaya dengan hero. Ukuran kepala dan matahari sudah disamakan. */
 const PORTRAIT: Record<string, string> = {
   administrasi, 'keuangan-akuntansi': keuangan, operasional, 'pariwisata-perhotelan': pariwisata,
   pendidikan, 'penjualan-pemasaran': penjualan, 'teknologi-informasi': teknologi,

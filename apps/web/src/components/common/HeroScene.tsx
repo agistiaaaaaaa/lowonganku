@@ -15,7 +15,7 @@ const STATUS = [
 ];
 
 /**
- * Latar hero: pelamar menyerahkan CV ke perekrut (ilustrasi buatan AI).
+ * Latar hero: pelamar menyerahkan CV ke perekrut.
  * Semua efek ditempatkan dengan koordinat gambar sehingga tetap tepat di ukuran layar apa pun.
  * Gerak hanya memakai transform/opacity dan berhenti bila pengguna memilih prefers-reduced-motion.
  */
